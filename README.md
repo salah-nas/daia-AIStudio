@@ -72,33 +72,40 @@ Consejos que funcionaron:
 
 ---
 
-## 🚀 Cómo ejecutarlo
+## 🚀 Cómo probarlo en tu ordenador
 
-**Requisito:** [Node.js](https://nodejs.org/) instalado.
+**Requisitos:** [Node.js](https://nodejs.org/) (versión LTS) y [Git](https://git-scm.com/downloads).
 
-1. Clona el repositorio e instala las dependencias:
+1. Clona el repositorio:
 
    ```bash
    git clone https://github.com/salah-nas/daia-AIStudio.git
    cd daia-AIStudio
-   npm install
    ```
 
-2. Si el proyecto usa variables de entorno, copia el archivo de ejemplo y rellénalo:
+2. Instala las dependencias:
+
+   ```bash
+   npm install --legacy-peer-deps
+   ```
+
+   > La opción `--legacy-peer-deps` evita un conflicto de versiones entre `esbuild` y `vite` (error `ERESOLVE`). Si el repositorio ya incluye un archivo `.npmrc`, basta con `npm install`.
+
+3. Si el proyecto usa variables de entorno, copia el archivo de ejemplo y rellénalo:
 
    ```bash
    cp .env.example .env.local
    ```
 
-   Nunca subas tu `.env.local` ni tus claves de API a GitHub (ya está excluido en `.gitignore`).
+   Nunca subas tu `.env.local` ni tus claves de API a GitHub.
 
-3. Arranca el servidor de desarrollo:
+4. Arranca el servidor de desarrollo:
 
    ```bash
    npm run dev
    ```
 
-4. Abre en el navegador la dirección que aparece en la terminal (normalmente `http://localhost:5173` o `http://localhost:3000`).
+5. Abre en el navegador la dirección que aparece en la terminal (normalmente `http://localhost:5173` o `http://localhost:3000`).
 
 Para generar la versión de producción:
 
@@ -106,6 +113,15 @@ Para generar la versión de producción:
 npm run build
 npm run preview
 ```
+
+### Problemas frecuentes
+
+| Problema | Solución |
+|----------|----------|
+| `npm` no se reconoce como comando | Instala Node.js y reinicia la terminal |
+| Error `ERESOLVE` al instalar | Usa `npm install --legacy-peer-deps` |
+| Sigue fallando la instalación | Borra `node_modules` y `package-lock.json` y repite la instalación |
+| Pantalla en blanco | Abre la consola del navegador (`F12`) y revisa el error |
 
 ---
 
