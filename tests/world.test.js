@@ -77,3 +77,21 @@ test('Retroceso y corrido tras el primer contacto',()=>{
     assert.equal(Math.sign(balls[0].vx),sign);
   }
 });
+test('La última bola termina de caer aunque el resto esté parado',()=>{
+ const b=ball(2,500,18);
+ b.vy=-4;
+ const ev={pocketed:[]};
+ stopped([b],ev);
+ assert.ok(b.pocketed && !b.pocketing);
+ assert.deepEqual(ev.pocketed,[{ballId:2,pocketId:1}]);
+});
+test('Guía distingue banda, tronera y bola congelada',()=>{
+ assert.equal(P.traceAimRay([],500,200,-Math.PI/2).hitType,'pocket');
+ assert.equal(P.traceAimRay([],400,200,-Math.PI/2).ghostY,13.5);
+ assert.equal(P.traceAimRay([ball(1,227,200)],200,200,0).hitType,'ball');
+});
+test('Centros coincidentes se separan sin NaN',()=>{
+ const a=ball(0,200,200), b=ball(2,200,200);
+ P.step([a,b]);
+ assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=27);
+});

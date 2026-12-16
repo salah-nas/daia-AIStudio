@@ -412,9 +412,9 @@ export const Renderer = (() => {
   function resize() {
     const stage = document.getElementById("table-stage");
     if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    const maxW = Math.max(320, rect.width - 8);
-    const maxH = Math.max(200, rect.height - 8);
+
+    const maxW = Math.max(2, stage.clientWidth - 4);
+    const maxH = Math.max(2, stage.clientHeight - 4);
     const aspect = logicalW / logicalH;
     let w = maxW;
     let h = w / aspect;
@@ -742,6 +742,15 @@ export const Renderer = (() => {
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
+    if (ray.hitType === "cushion") {
+      const {x,y} = ray.hitNormal;
+      const impulse = (1 + CONFIG.physics.restitutionCushion) * (ray.dirX*x + ray.dirY*y);
+      ctx.strokeStyle = "#86e6ff";
+      ctx.beginPath();
+      ctx.moveTo(ray.ghostX,ray.ghostY);
+      ctx.lineTo(ray.ghostX + 90*(ray.dirX-impulse*x),ray.ghostY + 90*(ray.dirY-impulse*y));
+      ctx.stroke();
+    }
     if (ray.hitType === "ball" && ray.hitBall) {
       if (isLegal) {
         const ox = ray.hitBall.x - ray.ghostX;
@@ -881,22 +890,13 @@ export const Renderer = (() => {
     const felt = getActiveFelt();
     const wood = getActiveWood();
     const pr = getPreset();
-    const cam = VFX.getCamera();
+
 
     const bg = ensureRoomBackground(canvas.width, canvas.height, pr);
     ctx.drawImage(bg, 0, 0);
 
     ctx.save();
     ctx.scale(canvas.width / logicalW, canvas.height / logicalH);
-
-    ctx.translate(cam.shakeX, cam.shakeY);
-    if (Math.abs(cam.zoomScale - 1) > 0.001) {
-      const zx = cam.zoomX + T.railMargin;
-      const zy = cam.zoomY + T.railMargin;
-      ctx.translate(zx, zy);
-      ctx.scale(cam.zoomScale, cam.zoomScale);
-      ctx.translate(-zx, -zy);
-    }
 
     const tableImg = ensureTableCache(felt, wood, pr);
     ctx.drawImage(tableImg, 0, 0, logicalW, logicalH);

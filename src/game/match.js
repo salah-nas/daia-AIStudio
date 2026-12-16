@@ -39,7 +39,7 @@ export const GameEngine = (() => {
     shotEvents: {
       firstHitBallId: null, firstHitStep: 0, pocketed: [],
       cushionHits: 0, cushionAfterFirstHit: false,
-      breakCushionBalls: new Set(), ballsOffTable: [], doubleHit: false, simTick: 0
+      breakCushionBalls: new Set(), ballsOffTable: [], simTick: 0
     },
     winner: null,
     endReason: "",
@@ -77,28 +77,30 @@ export const GameEngine = (() => {
     return getGroupOfBall(ballId) === g;
   }
 
-  function isValidCuePlacement(x, y, kitchenOnly) {
+  function isValidCuePlacement(x, y, kitchenOnly, movingId = 0) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    if (Physics.pockets.some(pk => Math.hypot(pk.x-x,pk.y-y) <= pk.r-1.5)) return false;
     const minX = R + 2;
     const maxX = kitchenOnly ? T.headStringX - R : T.width - R - 2;
     const minY = R + 2;
     const maxY = T.height - R - 2;
     if (x < minX || x > maxX || y < minY || y > maxY) return false;
     for (const b of state.balls) {
-      if (b.id === 0 || b.pocketed) continue;
+      if (b.id === movingId || b.pocketed) continue;
       if (Math.hypot(b.x - x, b.y - y) < R * 2 + 1) return false;
     }
     return true;
   }
 
-  function findSafeCuePlacement(kitchenOnly) {
+  function findSafeCuePlacement(kitchenOnly, movingId = 0) {
     const startX = kitchenOnly ? T.headStringX - 42 : T.width * 0.25;
     const startY = T.height * 0.5;
-    if (isValidCuePlacement(startX, startY, kitchenOnly)) return { x: startX, y: startY };
+    if (isValidCuePlacement(startX, startY, kitchenOnly, movingId)) return { x: startX, y: startY };
     for (let r = 10; r < 280; r += 16) {
       for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
         const x = startX + Math.cos(a) * r;
         const y = startY + Math.sin(a) * r;
-        if (isValidCuePlacement(x, y, kitchenOnly)) return { x, y };
+        if (isValidCuePlacement(x, y, kitchenOnly, movingId)) return { x, y };
       }
     }
     return { x: kitchenOnly ? 160 : 250, y: 250 };
@@ -173,6 +175,7 @@ export const GameEngine = (() => {
   }
 
   function startMatch(mode, difficulty) {
+    AI.reset();
     state.screen = "GAME";
     state.mode = mode;
     state.difficulty = difficulty || state.difficulty;
@@ -238,6 +241,8 @@ export const GameEngine = (() => {
   }
 
   function executeShot(powerNorm) {
+    if (state.paused || !Number.isFinite(powerNorm) ||
+        !["AIM","SHOOTING","AI_THINKING"].includes(state.phase)) return;
     const cue = state.balls[0];
     if (!cue || cue.pocketed) return;
     const clamped = Math.max(0.05, Math.min(1, powerNorm));
@@ -257,6 +262,7 @@ export const GameEngine = (() => {
 
     state.shotEvents = {
       isBreak: state.isBreakShot,
+      onEight: isPlayerOnEightBall(state.currentPlayer),
       firstHitBallId: null,
       firstHitStep: 0,
       pocketed: [],
@@ -264,7 +270,6 @@ export const GameEngine = (() => {
       cushionAfterFirstHit: false,
       breakCushionBalls: new Set(),
       ballsOffTable: [],
-      doubleHit: false,
       simTick: 0
     };
     state.phase = "SIMULATING";
@@ -284,11 +289,11 @@ export const GameEngine = (() => {
     ball.vy = 0;
     ball.slideTicks = 0;
     let testX = x;
-    while (!isValidCuePlacement(testX, y, kitchenOnly) && testX < T.width - R * 2) {
+    while (!isValidCuePlacement(testX, y, kitchenOnly, ball.id) && testX < T.width - R * 2) {
       testX += R * 2 + 2;
     }
-    if (!isValidCuePlacement(testX, y, kitchenOnly)) {
-      const safe = findSafeCuePlacement(kitchenOnly);
+    if (!isValidCuePlacement(testX, y, kitchenOnly, ball.id)) {
+      const safe = findSafeCuePlacement(kitchenOnly, ball.id);
       testX = safe.x;
       y = safe.y;
     }
@@ -329,23 +334,23 @@ export const GameEngine = (() => {
     }
 
     if (ch.type === "eightOnBreak") {
-      const breaker = ch.breaker;
-      const incoming = breaker === 1 ? 2 : 1;
-      if (action === "accept") {
-        SideRail.removeBall(8);
-        const eightBall = state.balls.find(b => b.id === 8);
-        if (eightBall) respotBall(eightBall, T.footSpotX, T.footSpotY, false);
-        state.isBreakShot = false;
-        state.kitchenOnly = false;
-        const nextP = ch.legalBreak ? breaker : incoming;
-        state.currentPlayer = nextP;
-        state.turnTimer = CONFIG.rules.turnDurationSec;
-        state.phase = (state.mode === "ai" && nextP === 2) ? "AI_THINKING" : "AIM";
-        showBanner("Bola 8 repuesta en el punto de pie", "info", 2.4);
-      } else {
-        reRack(breaker);
-        showBanner(`Nuevo saque para ${state.players[breaker].name}`, "info", 2.6);
+      if (action !== "accept") return reRack(ch.next);
+      SideRail.removeBall(8);
+      respotBall(state.balls.find(b => b.id === 8), T.footSpotX,T.footSpotY);
+      state.isBreakShot = false;
+      state.kitchenOnly = ch.foul;
+      state.currentPlayer = ch.next;
+      state.turnTimer = CONFIG.rules.turnDurationSec;
+      state.phase = ch.foul ? "BALL_IN_HAND" : "AIM";
+      if (ch.foul) {
+        const pos = findSafeCuePlacement(true);
+        respotBall(state.balls[0],pos.x,pos.y,true);
       }
+      if (state.mode === "ai" && ch.next === 2) {
+        state.phase = "AI_THINKING";
+        if (ch.foul) AI.placeCueBall(true);
+      }
+      showBanner(ch.foul ? "8 repuesta · Bola en mano tras la línea" : "8 repuesta · Continúa el saque");
     }
   }
 
@@ -372,6 +377,10 @@ export const GameEngine = (() => {
           if (b) respotBall(b, T.footSpotX, T.footSpotY, false);
         }
       }
+      for (const entry of ev.pocketed.filter(e => e.ballId !== 0)) {
+        SideRail.removeBall(entry.ballId);
+        respotBall(state.balls.find(b=>b.id===entry.ballId),T.footSpotX,T.footSpotY);
+      }
       showBanner("Falta en el reto (-1 tiro extra) · Bola en mano", "foul", 2.6);
       if (state.challengeShotsLeft <= 0) {
         finishMatch(2, `Fin del reto · Puntuación: ${state.challengeScore} pts.`);
@@ -382,8 +391,8 @@ export const GameEngine = (() => {
     }
 
     if (totalPottedNow > 0) {
-      for (let i = 0; i < totalPottedNow; i++) {
-        state.players[1].pocketed.push(1);
+      for (const entry of ev.pocketed) {
+        state.players[1].pocketed.push(entry.ballId);
         state.challengeScore += 100 * state.challengeCombo;
         state.challengeCombo += 1;
       }
@@ -407,6 +416,7 @@ export const GameEngine = (() => {
 
   function evaluateTurnEnd() {
     const ev = state.shotEvents;
+    state.spinX = state.spinY = 0;
     const pNum = state.currentPlayer;
     const other = pNum === 1 ? 2 : 1;
     const player = state.players[pNum];
@@ -471,36 +481,20 @@ export const GameEngine = (() => {
         ev.breakCushionBalls.size >= CONFIG.rules.legalBreakMinCushionBalls;
 
       if (eightInfo || eightOffTable) {
-        if (scratched || eightOffTable) {
-          finishMatch(other, `${player.name} perdió al meter la blanca o sacar la 8 en el saque.`);
-          return;
-        }
-        if (state.mode === "ai" && pNum === 2) {
-          SideRail.removeBall(8);
-          const eb = state.balls.find(b => b.id === 8);
-          if (eb) respotBall(eb, T.footSpotX, T.footSpotY, false);
-          state.isBreakShot = false;
-          state.kitchenOnly = false;
-          state.currentPlayer = legalBreak ? 2 : 1;
-          state.turnTimer = CONFIG.rules.turnDurationSec;
-          state.phase = state.currentPlayer === 2 ? "AI_THINKING" : "AIM";
-          showBanner("Bola 8 en el saque · Repuesta en la mesa", "info", 2.6);
-          return;
-        }
-        state.pendingChoice = { type: "eightOnBreak", breaker: pNum, legalBreak };
+        const foul = scratched || ev.ballsOffTable.length > 0;
+        if (foul) player.fouls++;
+        const next = foul ? other : pNum;
+        state.pendingChoice = { type: "eightOnBreak", next, foul };
         state.phase = "CHOICE";
-        if (showChoice) {
-          showChoice(
-            "Bola 8 en el saque",
-            "Has embolsado la bola 8 limpiamente en el saque. Según la normativa WPA puedes reponerla y continuar o repetir el saque.",
-            "Reponer bola 8 y seguir",
-            "Pedir nuevo saque"
-          );
-        }
+        if (state.mode === "ai" && next === 2) return resolveChoice("accept");
+        showChoice?.("Bola 8 en el saque",
+          foul ? "Falta. El rival elige entre reponer la 8 con blanca en mano tras la línea o sacar de nuevo."
+            : "Elige entre reponer la 8 y continuar o repetir el saque.",
+          "Reponer bola 8", "Nuevo saque");
         return;
       }
 
-      if (scratched) {
+      if (scratched || ev.ballsOffTable.length) {
         player.fouls += 1;
         AudioEngine.playFoul();
         state.isBreakShot = false;
@@ -570,12 +564,10 @@ export const GameEngine = (() => {
       foulReason = "Falta: bola fuera de la mesa";
     } else if (ev.firstHitBallId === null) {
       foulReason = "Falta: la blanca no tocó ninguna bola";
-    } else if (ev.doubleHit) {
-      foulReason = "Falta: doble toque en la bola blanca";
     } else if (state.tableOpen && ev.firstHitBallId === 8) {
       foulReason = "Falta: no puedes tocar primero la bola 8 en mesa abierta";
     } else if (!state.tableOpen) {
-      const onEight = isPlayerOnEightBall(pNum);
+      const onEight = ev.onEight;
       const hitGroup = getGroupOfBall(ev.firstHitBallId);
       if (onEight && ev.firstHitBallId !== 8) {
         foulReason = "Falta: debías tocar primero la bola 8";
@@ -594,7 +586,7 @@ export const GameEngine = (() => {
         finishMatch(other, `${player.name} sacó la bola 8 fuera de la mesa.`);
         return;
       }
-      const onEight = isPlayerOnEightBall(pNum);
+      const onEight = ev.onEight;
       if (!onEight) {
         finishMatch(other, `${player.name} embolsó la bola 8 antes de limpiar su grupo.`);
         return;
@@ -603,7 +595,7 @@ export const GameEngine = (() => {
         finishMatch(other, `${player.name} cometió falta al embolsar la bola 8.`);
         return;
       }
-      if (state.declaredPocket !== null && eightInfo.pocketId !== state.declaredPocket) {
+      if (eightInfo.pocketId !== state.declaredPocket) {
         finishMatch(other, `${player.name} metió la bola 8 en una tronera no declarada.`);
         return;
       }
@@ -677,14 +669,15 @@ export const GameEngine = (() => {
     if (state.mode === "practice" || state.mode === "challenge" || state.phase === "SIMULATING" || state.phase === "GAME_OVER" || state.phase === "CHOICE") return;
     const pNum = state.currentPlayer;
     const other = pNum === 1 ? 2 : 1;
+    state.power = state.cuePullVisual = state.spinX = state.spinY = 0;
     state.players[pNum].fouls += 1;
     AudioEngine.playFoul();
     state.currentPlayer = other;
     state.declaredPocket = null;
-    state.kitchenOnly = false;
+    state.kitchenOnly = state.isBreakShot;
     state.turnTimer = CONFIG.rules.turnDurationSec;
     state.phase = state.mode === "ai" && other === 2 ? "AI_THINKING" : "BALL_IN_HAND";
-    if (state.mode === "ai" && other === 2) AI.placeCueBall(false);
+    if (state.mode === "ai" && other === 2) AI.placeCueBall(state.kitchenOnly);
     showBanner(`Tiempo agotado · Bola en mano para ${state.players[other].name}`, "foul", 2.8);
   }
 

@@ -154,5 +154,7 @@ export const AI = (() => {
     }
   }
 
-  return { update, placeCueBall, evaluateShots };
+  function reset() { plannedShot = null; thinkElapsedMs = 0; }
+
+  return { reset, update, placeCueBall, evaluateShots };
 })();

@@ -63,30 +63,28 @@ export const CONFIG = {
     lampLightIntensity: 0.18,
     vignetteStrength: 0.42,
     particleScale: 1.0,
-    shakeIntensity: 1.0,
-    zoomOnEightPocket: 1.075,
     contrastBoost: 1.04,
     saturationBoost: 1.08,
     presets: {
       low: {
         label: "Baja", dprCap: 1, shadows: false, ambientOcclusion: false,
         ballReflections: false, motionBlur: false, particles: false, dustMotes: false,
-        chalkMarks: false, cameraShake: false, postFx: false, roomBg: false, maxParticles: 0
+        chalkMarks: false, postFx: false, roomBg: false, maxParticles: 0
       },
       medium: {
         label: "Media", dprCap: 1.5, shadows: true, ambientOcclusion: true,
         ballReflections: false, motionBlur: false, particles: true, dustMotes: false,
-        chalkMarks: true, cameraShake: true, postFx: false, roomBg: true, maxParticles: 55
+        chalkMarks: true, postFx: false, roomBg: true, maxParticles: 55
       },
       high: {
         label: "Alta", dprCap: 2, shadows: true, ambientOcclusion: true,
         ballReflections: false, motionBlur: true, particles: true, dustMotes: true,
-        chalkMarks: true, cameraShake: true, postFx: true, roomBg: true, maxParticles: 110
+        chalkMarks: true, postFx: true, roomBg: true, maxParticles: 110
       },
       ultra: {
         label: "Ultra", dprCap: 2.5, shadows: true, ambientOcclusion: true,
         ballReflections: true, motionBlur: true, particles: true, dustMotes: true,
-        chalkMarks: true, cameraShake: true, postFx: true, roomBg: true, maxParticles: 180
+        chalkMarks: true, postFx: true, roomBg: true, maxParticles: 180
       }
     }
   },

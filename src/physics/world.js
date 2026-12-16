@@ -121,7 +121,7 @@ export const Physics = (() => {
       if (sp > maxSpeed) maxSpeed = sp;
     }
 
-    // Sub-stepping adaptativo proporcional a la velocidad máxima para evitar túneles a máx. potencia (44.2)
+    // Sub-stepping adaptativo proporcional a la velocidad máxima para evitar túneles a máx. potencia
     const subSteps = Math.min(
       P.maxSubSteps,
       Math.max(P.minSubSteps, Math.ceil(maxSpeed / (R * 0.12)))
@@ -170,6 +170,7 @@ export const Physics = (() => {
           if (dx * dx + dy * dy <= (pk.r - 1.5) * (pk.r - 1.5)) {
             const entrySpeed = Math.hypot(b.vx, b.vy);
             b.pocketing = true;
+            anyMoving = true;
             b.pocketAnim = { t: 0, sx: b.x, sy: b.y, px: pk.x, py: pk.y, spinSpeed: entrySpeed };
             b.vx = 0;
             b.vy = 0;
@@ -194,11 +195,11 @@ export const Physics = (() => {
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const distSq = dx * dx + dy * dy;
-            if (distSq >= minDistSq || distSq === 0) continue;
+            if (distSq >= minDistSq) continue;
 
             const dist = Math.sqrt(distSq);
-            const nx = dx / dist;
-            const ny = dy / dist;
+            const nx = dist ? dx / dist : 1;
+            const ny = dist ? dy / dist : 0;
 
             const overlap = (minDist - dist) * 0.502;
             a.x -= nx * overlap;
@@ -227,14 +228,12 @@ export const Physics = (() => {
                 effects.onHit(a, b, impact);
               }
 
-              if (pass === 0 && shotEvents && (a.id === 0 || b.id === 0)) {
+              if (shotEvents && (a.id === 0 || b.id === 0)) {
                 const cue = a.id === 0 ? a : b;
                 const obj = a.id === 0 ? b : a;
                 if (shotEvents.firstHitBallId === null) {
                   shotEvents.firstHitBallId = obj.id;
                   shotEvents.firstHitStep = shotEvents.simTick || 0;
-                } else if (!shotEvents.isBreak && obj.id === shotEvents.firstHitBallId && (shotEvents.simTick || 0) - (shotEvents.firstHitStep || 0) === 1 && impact > 1.8) {
-                  shotEvents.doubleHit = true;
                 }
                 if (!cue.firstHitDone) {
                   cue.firstHitDone = true;
@@ -359,27 +358,43 @@ export const Physics = (() => {
       const disc = bCoef * bCoef - 4 * cCoef;
       if (disc >= 0) {
         const t = (-bCoef - Math.sqrt(disc)) * 0.5;
-        if (t > 0.1 && t < minT) {
-          minT = t;
+        if (t >= -1e-6 && t < minT) {
+          minT = Math.max(0,t);
           hitType = "ball";
           hitBall = b;
         }
       }
     }
 
-    const walls = [
-      { t: dx < -1e-6 ? (R - startX) / dx : Infinity, nx: 1, ny: 0 },
-      { t: dx >  1e-6 ? (T.width - R - startX) / dx : Infinity, nx: -1, ny: 0 },
-      { t: dy < -1e-6 ? (R - startY) / dy : Infinity, nx: 0, ny: 1 },
-      { t: dy >  1e-6 ? (T.height - R - startY) / dy : Infinity, nx: 0, ny: -1 }
-    ];
-    for (const w of walls) {
-      if (w.t > 0.1 && w.t < minT) {
-        minT = w.t;
-        hitType = "cushion";
-        hitBall = null;
-        hitNormal = { x: w.nx, y: w.ny };
-      }
+    // Barrido del centro contra cápsulas de radio R y círculos de captura.
+    function record(t, type, nx, ny) {
+      if (t < -1e-6 || t >= minT) return;
+      minT = Math.max(0,t);
+      hitType = type;
+      hitBall = null;
+      hitNormal = {x:nx, y:ny};
+    }
+    function circle(x,y,r,type) {
+      const fx = startX-x, fy = startY-y;
+      const along = -(fx*dx + fy*dy);
+      const disc = r*r - (fx*dy-fy*dx)**2;
+      if (disc < 0) return;
+      const t = along-Math.sqrt(disc);
+      record(t,type,(fx+dx*t)/r,(fy+dy*t)/r);
+    }
+    for (const pk of pockets) circle(pk.x,pk.y,pk.r-1.5,"pocket");
+    for (const {x1,y1,x2,y2} of cushionSegments) {
+      circle(x1,y1,R,"cushion");
+      circle(x2,y2,R,"cushion");
+      const len = Math.hypot(x2-x1,y2-y1);
+      const ux = (x2-x1)/len, uy = (y2-y1)/len;
+      const side = Math.sign(dx*uy-dy*ux);
+      const nx = -uy*side, ny = ux*side;
+      const vn = dx*nx+dy*ny;
+      if (vn >= -1e-9) continue;
+      const t = (R-(startX-x1)*nx-(startY-y1)*ny)/vn;
+      const u = (startX+t*dx-x1)*ux+(startY+t*dy-y1)*uy;
+      if (u >= 0 && u <= len) record(t,"cushion",nx,ny);
     }
 
     const ghostX = startX + dx * minT;

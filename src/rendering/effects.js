@@ -9,14 +9,6 @@ export const VFX = (() => {
   const trails = new Map(); // ballId -> [{x,y}]
   const cushionPulse = new Float32Array(6); // 6 bandas
 
-  let shakeAmp = 0;
-  let shakeX = 0;
-  let shakeY = 0;
-  let zoomScale = 1;
-  let zoomTarget = 1;
-  let zoomX = 500;
-  let zoomY = 250;
-  let zoomTimer = 0;
   let cueBlurTimer = 0;
   let cueBlurAngle = 0;
   let cueBlurPos = { x: 0, y: 0 };
@@ -82,9 +74,7 @@ export const VFX = (() => {
     const mx = (a.x + b.x) * 0.5;
     const my = (a.y + b.y) * 0.5;
 
-    if (pr.cameraShake && impact > 6.5) {
-      shakeAmp = Math.min(9, shakeAmp + (impact - 5) * 0.48 * CONFIG.graphics.shakeIntensity);
-    }
+
 
     if (!pr.particles) return;
     const strength = Math.min(1, impact / 16);
@@ -123,12 +113,7 @@ export const VFX = (() => {
 
   function onPocketDrop(ball, pocket) {
     const pr = preset();
-    if (ball.id === 8 && CONFIG.graphics.zoomOnEightPocket > 1) {
-      zoomTarget = CONFIG.graphics.zoomOnEightPocket;
-      zoomX = pocket.x;
-      zoomY = pocket.y;
-      zoomTimer = 1.25;
-    }
+
     if (!pr.particles) return;
     shockwaves.push({
       x: pocket.x, y: pocket.y, r: 10, maxR: pocket.r + 22,
@@ -154,9 +139,6 @@ export const VFX = (() => {
   function resetTableMarks() {
     chalkMarks.length = 0;
     trails.clear();
-    zoomTarget = 1;
-    zoomScale = 1;
-    zoomTimer = 0;
   }
 
   function update(dt, balls) {
@@ -198,24 +180,6 @@ export const VFX = (() => {
 
     if (cueBlurTimer > 0) cueBlurTimer = Math.max(0, cueBlurTimer - dt);
 
-    // Cámara shake
-    if (shakeAmp > 0.05) {
-      shakeX = (Math.random() - 0.5) * shakeAmp * 2;
-      shakeY = (Math.random() - 0.5) * shakeAmp * 2;
-      shakeAmp *= 0.84;
-    } else {
-      shakeAmp = 0;
-      shakeX = 0;
-      shakeY = 0;
-    }
-
-    // Mini zoom dramático
-    if (zoomTimer > 0) {
-      zoomTimer -= dt;
-      if (zoomTimer <= 0) zoomTarget = 1;
-    }
-    zoomScale += (zoomTarget - zoomScale) * 0.1;
-
     // Estela de movimiento (motion blur) para bolas rápidas
     if (preset().motionBlur && balls) {
       for (const b of balls) {
@@ -240,7 +204,6 @@ export const VFX = (() => {
 
   return {
     particles, shockwaves, chalkMarks, dustMotes, trails, cushionPulse,
-    getCamera: () => ({ shakeX, shakeY, zoomScale, zoomX, zoomY }),
     getCueBlur: () => ({ timer: cueBlurTimer, angle: cueBlurAngle, pos: cueBlurPos }),
     onCueStrike, onBallCollision, onCushionHit, onPocketDrop, onBallStopGlint, resetTableMarks, update
   };
