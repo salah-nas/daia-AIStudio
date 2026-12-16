@@ -1,6 +1,6 @@
 {
-  "name": "Salón Ocho — Billar 8 Ball",
-  "description": "Juego de billar americano 8 Ball para navegador en un único archivo HTML con física 2D realista, efecto, IA en 3 dificultades, 2 jugadores locales, práctica y sonido procedural.",
+  "name": "Rack & Roll — Billar 8 Ball",
+  "description": "Juego de billar americano 8 Ball para navegador en un único archivo HTML con física 2D realista, tacos legendarios personalizados, IA en 3 dificultades y sonido procedural.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
