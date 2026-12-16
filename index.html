@@ -9320,6 +9320,32 @@
           });
         }
 
+        const tablePresets = {
+          bluefire: { felt: "bluefire", wood: "carbon_blue" },
+          emerald: { felt: "emerald", wood: "walnut" },
+          arctic: { felt: "arctic", wood: "brushed_silver" },
+          inferno: { felt: "crimson", wood: "midnight_chrome" },
+          violet: { felt: "violetstorm", wood: "carbon_blue" },
+          classic: { felt: "burgundy", wood: "oak" }
+        };
+        const tableSkinGrid = document.getElementById("table-skin-grid");
+        if (tableSkinGrid) {
+          tableSkinGrid.querySelectorAll("[data-table-preset]").forEach(btn => {
+            const preset = tablePresets[btn.dataset.tablePreset];
+            if (!preset) return;
+            btn.classList.toggle("active", d.equippedFelt === preset.felt && d.equippedWood === preset.wood);
+            btn.addEventListener("click", () => {
+              AudioEngine.playUiTick(760);
+              d.equippedFelt = preset.felt;
+              d.equippedWood = preset.wood;
+              Storage.save();
+              Renderer.invalidateCache();
+              renderShop();
+              syncProfile();
+            });
+          });
+        }
+
         feltsEl.querySelectorAll("[data-felt]").forEach(btn => {
           btn.addEventListener("click", () => {
             AudioEngine.playUiTick(700);
