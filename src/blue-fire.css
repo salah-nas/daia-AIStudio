@@ -1,17 +1,45 @@
-#menu-screen .bf-art {
-  inset: auto 1% 0 auto;
-  width: 41%;
-  object-fit: contain;
-  object-position: center bottom;
+@font-face { font-family:Playball; src:url('/fonts/playball.woff2'); font-display:swap; }
+@font-face { font-family:"Barlow Condensed"; src:url('/fonts/barlow-condensed.woff2'); font-weight:700 900; font-display:swap; }
+@font-face { font-family:"Plus Jakarta Sans"; src:url('/fonts/plus-jakarta-sans.woff2'); font-weight:200 800; font-display:swap; }
+:root { --ice:#85e7ff; --outline:#2e6590; --gold:#ffdb82; --ink:#040d1d; --card-radius:16px; }
+#menu-screen .arena-topbar {
+  background:linear-gradient(180deg,#0a1a34,#020a16);
+  border-bottom:1px solid var(--outline); box-shadow:0 6px 24px #0005;
 }
-#menu-screen .hero-mode-art { filter: saturate(1.15) brightness(1.1); }
-#menu-screen .hero-mode-scrim {
-  background: linear-gradient(95deg,#010919fa,#021127b0 39%,transparent 72%),
-              linear-gradient(0deg,#003c82aa,transparent 58%);
+#menu-screen .top-brand-marquee { display:flex; align-items:center; justify-content:center; filter:none; gap:0; }
+.top-brand-marquee img { width:clamp(54px,5.7vw,80px); height:auto; filter:drop-shadow(0 0 7px #007bff88); }
+.wordmark { font:clamp(30px,3vw,48px)/.95 Playball,serif; color:#f7fcff; text-shadow:0 3px 4px #000,0 0 14px #4baaff77; white-space:nowrap; }
+.wordmark span { color:var(--gold); }
+.wordmark small { display:block; font:800 10px/1.6 var(--font-sans); color:var(--ice); text-transform:uppercase; text-align:center; letter-spacing:.28em; }
+#menu-screen .menu-scrim { background:radial-gradient(ellipse at 38% 25%,#0b2a50,#030a17 78%); }
+#menu-screen .menu-scrim::before, #menu-screen .menu-scrim::after,
+#menu-screen .hero-mode-card::after, #menu-screen .mode-showcase-card::after { display:none; }
+#menu-screen .hero-mode-card { align-items:center; padding:clamp(18px,2.4vw,48px); border:1px solid #438ec4; box-shadow:0 10px 24px #0005; }
+#menu-screen .hero-mode-card::before { background:linear-gradient(90deg,transparent,#58ccff,transparent); height:1px; }
+#menu-screen .hero-mode-art { object-position:60% 54%; }
+#menu-screen .hero-mode-scrim { background:linear-gradient(90deg,#010916f5 1%,#031021bf 25%,transparent 55%); }
+#menu-screen .hero-mode-content { gap:clamp(12px,2.2vh,28px); }
+#menu-screen .hero-kicker { color:var(--ice); }
+#menu-screen .hero-title { font-style:normal; text-shadow:0 3px 5px #0008; font-size:clamp(48px,5.7vw,98px); }
+#menu-screen .hero-title span { color:var(--gold); }
+#menu-screen .hero-desc { max-width:32ch; font:500 14px/1.45 var(--font-sans); color:#d5ecff; }
+#menu-screen .hero-controls-row { flex-direction:column; align-items:stretch; gap:13px; }
+#menu-screen .inline-diff-bar { border-color:#427da8; background:#020817cc; }
+#menu-screen .inline-diff-btn { padding:9px 14px; flex:1; }
+#menu-screen .inline-diff-btn.active { background:linear-gradient(#1779c6,#065095); box-shadow:inset 0 0 0 1px #65cfff; }
+#menu-screen .hero-cta-badge {
+  justify-content:center; border-radius:11px; color:#291700; font:800 23px/1.15 var(--font-display);
+  border:1px solid #ffebac; background:linear-gradient(#fff0b0,#ffbc39 75%,#ed9a16);
+  box-shadow:inset 0 2px #fff8,0 3px #8f4b00,0 6px 20px #ffa60040;
 }
-#menu-screen .hero-desc { max-width: 32ch; font: 500 15px/1.45 system-ui; color:#d5ecff; }
-#menu-screen .hero-cta-badge { text-shadow:0 1px #fff6; box-shadow:inset 0 1px white,0 3px #8f4b00,0 5px 22px #ffa60066; }
-#menu-screen .mode-showcase-card::after { background:none; }
+#menu-screen .mode-showcase-card { box-shadow:0 6px 14px #0009; border-color:color-mix(in srgb,var(--bf) 60%,#081b35); }
+#menu-screen .mode-showcase-art { filter:none; }
+#menu-screen .mode-name { font:800 clamp(21px,1.8vw,31px)/1.05 var(--font-display); text-shadow:0 2px 6px #000; }
+#menu-screen .modes-deck-title, #menu-screen .rail-arsenal-title { font-style:normal; }
+.portrait-tip { display:none; }
+@media (orientation:portrait) and (max-width:680px) {
+  .portrait-tip { display:block; font-size:11px; color:#afcdf2; padding-bottom:6px; }
+}
 #menu-screen .mode-showcase-scrim { background:linear-gradient(0deg,#010818 3%,#010818ad 39%,transparent 78%); }
 #menu-screen .rail-module { box-shadow:inset 0 0 24px #007bff24,0 5px 16px #0006; border-color:#296294; }
 .embers {
@@ -50,7 +78,20 @@
 @media (max-width:680px) {
   #menu-screen .arena-hub-grid { grid-template-columns:minmax(0,1fr); padding:12px; }
   #menu-screen .hero-mode-card { min-height:290px; }
-  #menu-screen .bf-art { height:60%; width:45%; bottom:27%; opacity:1; }
+  #menu-screen .hero-mode-card { min-height:345px; align-items:flex-end; padding:14px; }
+  #menu-screen .hero-mode-art { object-position:54% center; }
+  #menu-screen .hero-mode-scrim { background:linear-gradient(90deg,#010916ce,transparent 90%), linear-gradient(0deg,#020917,transparent 50%); }
+  #menu-screen .hero-mode-content { gap:58px; }
+  #menu-screen .hero-title { font-size:44px; }
+  #menu-screen .hero-kicker { font-size:10px; }
+  #menu-screen .inline-diff-bar { width:100%; }
+  #menu-screen .inline-diff-btn { padding:6px; }
+  #menu-screen .arena-topbar { gap:6px; padding:6px 10px; }
+  #menu-screen .top-utility-cluster { display:grid; grid-template-columns:1fr 1fr repeat(4,36px); }
+  #menu-screen .vault-pill { min-width:0; }
+  #menu-screen .vault-body { padding:0 3px; gap:3px; }
+  #menu-screen .vault-body svg { width:17px; }
+  #menu-screen .util-icon-btn { width:36px; height:36px; }
   #menu-screen .hero-desc { font-size:13px; max-width:58%; }
   #menu-screen .hero-controls-row { gap:10px; flex-direction:column; align-items:flex-start; }
   #menu-screen .inline-diff-btn { min-height:36px; }
@@ -119,4 +160,36 @@ body.capture-mode #game-screen .banner-toast { display:none; }
   #game-screen .tool-btn { height:44px; font-size:11px; }
   .hud-bar .player-info { width:100%; }
   .hud-bar .player-header { flex-wrap:wrap; }
+}
+@media (max-width:1180px) and (min-width:961px) {
+  .tb-profile-card { min-width:155px; }
+  .top-club-chip { padding:5px; }
+  .top-utility-cluster { gap:4px; }
+  .vault-body { padding:0 3px; }
+  .vault-body svg { width:16px; }
+  #menu-screen .arena-topbar { grid-template-columns:auto 1fr auto; padding:0 12px; gap:4px; }
+}
+@media (max-width:960px) and (orientation:landscape) {
+  #menu-screen .arena-topbar { grid-template-columns:1fr 1fr; gap:3px 12px; padding:5px 12px; }
+  #menu-screen .top-brand-marquee { display:none; }
+  .top-player-cluster .tb-profile-card { min-width:125px; flex:1; }
+  .top-utility-cluster .vault-body { padding:0 3px; }
+  .top-utility-cluster .vault-body svg { width:16px; }
+  #menu-screen .top-utility-cluster { gap:4px; }
+  #menu-screen .hero-mode-card { min-height:240px; padding:12px 20px; }
+  #menu-screen .hero-title { font-size:42px; }
+  #menu-screen .hero-mode-content { gap:10px; }
+  #menu-screen .hero-controls-row { gap:8px; }
+  #menu-screen .hero-cta-badge { padding:8px 14px; }
+}
+@media (max-width:760px) {
+  #menu-screen .top-utility-cluster { display:flex; flex-wrap:wrap; justify-content:space-between; }
+  #menu-screen .vault-body { font-size:10px; padding:0 4px; }
+  #menu-screen .tb-curr-val { font-size:11px; }
+  #menu-screen .tb-plus-btn { width:23px; }
+}
+@media (max-width:680px) and (orientation:portrait) {
+  #menu-screen .hero-mode-art { object-position:43% center; }
+  #menu-screen .hero-mode-content { gap:85px; }
+  #menu-screen .hero-mode-card { min-height:365px; }
 }

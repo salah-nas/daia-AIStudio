@@ -1,6 +1,6 @@
 {
-  "name": "Rack & Roll — Billar 8 Ball",
-  "description": "Juego de billar americano 8 Ball para navegador en un único archivo HTML con física 2D realista, tacos legendarios personalizados, IA en 3 dificultades y sonido procedural.",
+  "name": "Rack & Roll — Blue Fire Edition",
+  "description": "Billar de bola 8 cenital para jugar contra la IA o en el mismo dispositivo.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

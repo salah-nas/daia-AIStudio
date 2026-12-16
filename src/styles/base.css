@@ -239,16 +239,6 @@
       pointer-events: none;
     }
 
-    #menu-bg-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      filter: saturate(1.08) contrast(1.12) brightness(0.62) hue-rotate(145deg);
-    }
-
     /* Atmósfera de club competitivo: luz cenital esmeralda + foco dorado + trama carbón */
     .menu-scrim {
       position: fixed;
@@ -3151,16 +3141,11 @@
 #menu-screen .top-brand-marquee {filter:drop-shadow(0 0 12px #008cff);}
 #menu-screen .hero-mode-card,#menu-screen .rail-module {border:1px solid #67d9ff;box-shadow:0 0 7px #65d9ff,0 0 24px #006aff88,inset 0 0 18px #006aff55;background-color:#03132b;}
 #menu-screen .hero-mode-card::before {background:linear-gradient(90deg,#fff,#00aaff,#fff);box-shadow:0 0 14px #00aaff;}
-#menu-screen .hero-mode-art {filter:brightness(1.45) saturate(1.25) hue-rotate(35deg);}
-#menu-screen .hero-mode-scrim {background:linear-gradient(90deg,#020817e8 0%,#02081777 46%,transparent 76%),linear-gradient(0deg,#02081799,transparent 45%);}
-#menu-screen .bf-art {position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
 #menu-screen .hero-mode-content {align-items:flex-start;justify-content:center;flex-direction:column;gap:14px;}
 #menu-screen .hero-title,#menu-screen .mode-name,#menu-screen .modes-deck-title,#menu-screen .rail-arsenal-title {font-family:"Playball",Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;color:#fff;text-shadow:0 2px 3px #000,0 0 12px #3abfff;}
 #menu-screen .hero-title {font-size:clamp(38px,5vw,82px);line-height:1.1;}
 #menu-screen .hero-title span {color:#eafaff;}
 #menu-screen .hero-kicker {color:#69e8ff;}
-#menu-screen .hero-desc {font-family:Georgia,serif;font-style:italic;color:white;text-shadow:0 2px 3px #000;}
-#menu-screen .hero-cta-badge {font-family:"Playball",Georgia,serif;text-transform:none;font-size:clamp(20px,2.4vw,36px);letter-spacing:0;border:2px solid #fff1ad;border-radius:22px;background:linear-gradient(180deg,#fff5bc,#f9c044 45%,#a65c09 52%,#eeb12c);box-shadow:0 0 8px #fff2a3,0 0 22px #ffae00,inset 0 0 8px #fff;}
 #menu-screen .inline-diff-btn.active {background:linear-gradient(#56dfff,#0051ce);color:white;box-shadow:0 0 15px #00aaff;}
 #menu-screen .mode-showcase-card {--bf:#29aaff;border:1px solid var(--bf);box-shadow:0 0 8px var(--bf),inset 0 0 12px var(--bf);isolation:isolate;}
 #menu-screen .mode-event {--bf:#ffb52e;} #menu-screen .mode-blue {--bf:#a65aff;} #menu-screen .mode-gold {--bf:#ff9b32;}

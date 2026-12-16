@@ -5,7 +5,6 @@ import { Physics } from "./physics/world.js";
 import { GameEngine } from "./game/match.js";
 import { AI } from "./ai/opponent.js";
 import { Renderer } from "./rendering/table.js";
-import { MenuBackdrop } from "./rendering/backdrop.js";
 import { Confetti } from "./rendering/confetti.js";
 import { Input } from "./input/controls.js";
 import { UI } from "./ui/screens.js";
@@ -17,7 +16,6 @@ Input.init();
 const FIXED_DT = 1 / 60;
 let lastTime = performance.now();
 let accumulator = 0;
-let lastBackdrop = 0;
 let hudAccumulator = 0;
 
 const impacts = {
@@ -56,12 +54,7 @@ function mainLoop(now) {
   lastTime = now;
 
   const st = GameEngine.state;
-  if (st.screen === "MENU") {
-    if (now - lastBackdrop >= 1000 / 30 || lastBackdrop === 0) {
-      MenuBackdrop.tickAndRender();
-      lastBackdrop = now;
-    }
-  } else if (st.screen === "GAME") {
+  if (st.screen === "GAME") {
     if (!st.paused) {
       accumulator += frameTime;
       while (accumulator >= FIXED_DT) {

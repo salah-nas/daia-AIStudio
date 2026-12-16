@@ -819,7 +819,7 @@ export const Renderer = (() => {
     ctx.restore();
   }
 
-  function drawVFXAndAtmosphere(pr) {
+  function drawVFXAndAtmosphere() {
     const cb = VFX.getCueBlur();
     if (cb.timer > 0) {
       ctx.save();
@@ -914,7 +914,7 @@ export const Renderer = (() => {
     if (balls[0]) drawBall(balls[0], balls, pr);
 
     drawAimingAndCue(pr);
-    drawVFXAndAtmosphere(pr);
+    drawVFXAndAtmosphere();
 
     ctx.restore();
 

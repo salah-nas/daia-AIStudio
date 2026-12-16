@@ -5,7 +5,6 @@ import { Physics } from "../physics/world.js";
 import { GameEngine } from "../game/match.js";
 import { CueArsenalRenderer } from "../rendering/cues.js";
 import { Renderer } from "../rendering/table.js";
-import { MenuBackdrop } from "../rendering/backdrop.js";
 import { Confetti } from "../rendering/confetti.js";
 
 export const UI = (() => {
@@ -847,6 +846,7 @@ export const UI = (() => {
       startingMatch = false;
       switchToView("game-screen", "menu-screen");
       GameEngine.startMatch(mode, selectedDiff);
+      Renderer.canvas.focus({preventScroll:true});
       requestAnimationFrame(() => {
         Renderer.resize();
         syncAll();
@@ -965,7 +965,6 @@ export const UI = (() => {
     document.getElementById("avatar-p1").innerHTML = createAvatarSvg(false);
     syncProfile();
     syncQualityButtons();
-    MenuBackdrop.init();
     setupCarouselDrag();
     startMenuTimers();
 
@@ -1297,7 +1296,6 @@ export const UI = (() => {
     document.getElementById("btn-end-menu").addEventListener("click", returnToMenu);
 
     window.addEventListener("resize", () => {
-      MenuBackdrop.resize();
       if (GameEngine.state.screen === "GAME") Renderer.resize();
     });
   }

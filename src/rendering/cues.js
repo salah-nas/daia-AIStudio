@@ -393,7 +393,7 @@ export const CueArsenalRenderer = (() => {
     const silverStop = [[0, "#ffffff"], [0.25, "#e2e8f0"], [0.55, "#64748b"], [0.88, "#1e293b"], [1, "#cbd5e1"]];
 
     // --- Pequeñas alas de plata a lo largo del fuste ---
-    [0.14, 0.27].forEach((t, idx) => {
+    [0.14, 0.27].forEach((t) => {
       const x = xAt(t);
       const r = baseR(t);
       for (let f = 0; f < 2; f++) {
@@ -436,7 +436,7 @@ export const CueArsenalRenderer = (() => {
     }
 
     // --- Plumas acorazadas en la empuñadura trasera ---
-    [0.64, 0.73].forEach((t, idx) => {
+    [0.64, 0.73].forEach((t) => {
       const x = xAt(t);
       const r = baseR(t);
       drawFacetedBlade(ctx,
@@ -640,7 +640,7 @@ export const CueArsenalRenderer = (() => {
     ctx.stroke();
 
     // --- Spoilers tácticos asimétricos en la empuñadura ---
-    [0.64, 0.74].forEach((t, idx) => {
+    [0.64, 0.74].forEach((t) => {
       const x = xAt(t);
       const r = baseR(t);
       drawPolygon(ctx, [
