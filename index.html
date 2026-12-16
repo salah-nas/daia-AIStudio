@@ -3157,7 +3157,39 @@
     .table-skin-meta { display:block; margin-top:2px; font-size:10px; color:#94a3b8; }
     @media (max-width: 560px) { .table-skin-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
-  </style>
+  
+/* Blue Fire lobby artwork — scoped to menu, no gameplay changes */
+#menu-screen {background:#020817;}
+#menu-screen .menu-scrim {background:radial-gradient(ellipse at 70% 30%,#003c8b66,transparent 65%),linear-gradient(130deg,#020611cc,#061a39aa);}
+#menu-screen .arena-topbar {background:linear-gradient(180deg,#07152d,#02050e);border-bottom:2px solid #44caff;box-shadow:0 0 24px #007bff;}
+#menu-screen .top-brand-marquee {filter:drop-shadow(0 0 12px #008cff);}
+#menu-screen .hero-mode-card,#menu-screen .rail-module {border:1px solid #67d9ff;box-shadow:0 0 7px #65d9ff,0 0 24px #006aff88,inset 0 0 18px #006aff55;background-color:#03132b;}
+#menu-screen .hero-mode-card::before {background:linear-gradient(90deg,#fff,#00aaff,#fff);box-shadow:0 0 14px #00aaff;}
+#menu-screen .hero-mode-art {filter:brightness(1.45) saturate(1.25) hue-rotate(35deg);}
+#menu-screen .hero-mode-scrim {background:linear-gradient(90deg,#020817e8 0%,#02081777 46%,transparent 76%),linear-gradient(0deg,#02081799,transparent 45%);}
+#menu-screen .bf-art {position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
+#menu-screen .hero-mode-content {align-items:flex-start;justify-content:center;flex-direction:column;gap:14px;}
+#menu-screen .hero-title,#menu-screen .mode-name,#menu-screen .modes-deck-title,#menu-screen .rail-arsenal-title {font-family:"Playball",Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;color:#fff;text-shadow:0 2px 3px #000,0 0 12px #3abfff;}
+#menu-screen .hero-title {font-size:clamp(38px,5vw,82px);line-height:1.1;}
+#menu-screen .hero-title span {color:#eafaff;}
+#menu-screen .hero-kicker {color:#69e8ff;}
+#menu-screen .hero-desc {font-family:Georgia,serif;font-style:italic;color:white;text-shadow:0 2px 3px #000;}
+#menu-screen .hero-cta-badge {font-family:"Playball",Georgia,serif;text-transform:none;font-size:clamp(20px,2.4vw,36px);letter-spacing:0;border:2px solid #fff1ad;border-radius:22px;background:linear-gradient(180deg,#fff5bc,#f9c044 45%,#a65c09 52%,#eeb12c);box-shadow:0 0 8px #fff2a3,0 0 22px #ffae00,inset 0 0 8px #fff;}
+#menu-screen .inline-diff-btn.active {background:linear-gradient(#56dfff,#0051ce);color:white;box-shadow:0 0 15px #00aaff;}
+#menu-screen .mode-showcase-card {--bf:#29aaff;border:1px solid var(--bf);box-shadow:0 0 8px var(--bf),inset 0 0 12px var(--bf);isolation:isolate;}
+#menu-screen .mode-event {--bf:#ffb52e;} #menu-screen .mode-blue {--bf:#a65aff;} #menu-screen .mode-gold {--bf:#ff9b32;}
+#menu-screen .mode-showcase-art {filter:brightness(1.35) saturate(1.45);}
+#menu-screen .mode-showcase-scrim {background:linear-gradient(0deg,#020612ee,transparent 75%);}
+#menu-screen .mode-showcase-card::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;background:linear-gradient(145deg,transparent 12%,var(--bf) 13%,transparent 15%,transparent 77%,var(--bf) 79%,transparent 81%);opacity:.65;box-shadow:inset 0 0 15px var(--bf);}
+#menu-screen .mode-showcase-body {z-index:3;}
+#menu-screen .mode-name {font-size:clamp(20px,2.2vw,34px);}
+#menu-screen .rail-module {background:linear-gradient(135deg,#102b50,#020611 65%);}
+#menu-screen .season-card,#menu-screen .rail-league-row,#menu-screen .rail-action-btn,#menu-screen .chest-slots button {border-color:#47baff;box-shadow:inset 0 0 10px #007bff44,0 0 6px #007bff55;}
+#menu-screen .rail-action-btn.shop,#menu-screen .tb-plus-btn {background:linear-gradient(#22cfff,#0755c9);}
+@media(max-width:700px){#menu-screen .bf-art{opacity:.55;}#menu-screen .hero-mode-content{gap:8px;}}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Playball&display=swap" rel="stylesheet" />
 </head>
 <body>
 
@@ -3270,7 +3302,7 @@
             <ellipse cx="51" cy="23" rx="5.5" ry="3" transform="rotate(-24 51 23)" fill="#ffffff" opacity="0.25"/>
             <circle cx="58" cy="32" r="8.2" fill="#f8fafc"/>
             <text x="58" y="36.2" text-anchor="middle" font-family="Barlow Condensed, Arial Black, sans-serif" font-size="12" font-weight="800" fill="#090d14">8</text>
-            <text x="196" y="36" text-anchor="middle" font-family="Barlow Condensed, Impact, sans-serif" font-size="30" font-weight="800" letter-spacing="2.4" fill="url(#crestMetal)">RACK &amp; ROLL</text>
+            <text x="196" y="36" text-anchor="middle" font-family="Playball, Georgia, serif" font-size="34" font-style="italic" font-weight="400" letter-spacing="0" fill="url(#crestMetal)">Rack &amp; Roll</text>
             <text x="196" y="49" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.6" font-weight="800" letter-spacing="2.6" fill="#34d399">PRO BILLIARDS ARENA</text>
           </svg>
         </div>
@@ -3348,10 +3380,11 @@
           <div class="hero-mode-card" id="btn-play-ai" role="button" tabindex="0">
             <img class="hero-mode-art" src="/src/assets/images/mode_duel_1v1_1797442412551.jpg" alt="Mesa profesional de Duelo 1 vs 1 en Rack &amp; Roll" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
             <div class="hero-mode-scrim" aria-hidden="true"></div>
-            <div class="hero-mode-content">
+            <svg class="bf-art" viewBox="0 0 1000 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="bfBall" cx=".32" cy=".22" r=".8"><stop stop-color="#647eaa"/><stop offset=".24" stop-color="#14213c"/><stop offset=".72" stop-color="#02040c"/><stop offset="1" stop-color="#137cff"/></radialGradient><filter id="bfGlow"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="bfBolt"><stop stop-color="#0754ff"/><stop offset=".5" stop-color="#c5f8ff"/><stop offset="1" stop-color="#008dff"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#005dff" stroke-width="20" filter="url(#bfGlow)" opacity=".85"><path d="M0 310 Q170 370 320 320 T600 335 Q750 390 1000 250"/><path d="M1000 20 Q840 80 910 170 T790 360"/><path d="M0 20 Q100 85 30 180 T180 340"/></g><g stroke="url(#bfBolt)" stroke-width="3"><path d="M0 310 L80 328 130 315 195 350 280 326 330 342 420 310 500 345 590 325 650 356 730 310 810 342 900 280 1000 250"/><path d="M1000 20 L940 75 960 100 900 135 925 180 870 205 890 250 790 360"/><path d="M0 20 L55 75 30 105 85 155 40 180 110 240 80 270 180 340"/></g></g><circle cx="805" cy="213" r="115" fill="#087dff" opacity=".8" filter="url(#bfGlow)"/><circle cx="805" cy="213" r="104" fill="url(#bfBall)" stroke="#80dfff" stroke-width="2"/><ellipse cx="772" cy="145" rx="32" ry="12" fill="white" opacity=".25" transform="rotate(-25 772 145)"/><circle cx="795" cy="187" r="39" fill="#f3f5ef"/><text x="795" y="207" text-anchor="middle" font-family="Arial" font-size="57" font-weight="900" fill="#090d18">8</text></svg>
+<div class="hero-mode-content">
               <div class="hero-mode-copy">
                 <span class="hero-kicker">Arena Principal · Reglas WPA Oficiales</span>
-                <h1 class="hero-title">DUELO <span>1 VS 1</span></h1>
+                <h1 class="hero-title">Duelo <span>1 vs 1</span></h1>
                 <p class="hero-desc">Enfréntate a la IA táctica de Rack &amp; Roll, declara la tronera de la bola 8 y asciende en la clasificación semanal.</p>
               </div>
               <div class="hero-controls-row">
@@ -3361,7 +3394,7 @@
                   <button type="button" class="inline-diff-btn" data-diff="hard">Difícil</button>
                 </div>
                 <span class="hero-cta-badge">
-                  JUGAR AHORA
+                  Jugar Ahora
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
