@@ -1,0 +1,103 @@
+import { AudioEngine } from "./audio/sound.js";
+import { VFX } from "./rendering/effects.js";
+import { SideRail } from "./rendering/rail.js";
+import { Physics } from "./physics/world.js";
+import { GameEngine } from "./game/match.js";
+import { AI } from "./ai/opponent.js";
+import { Renderer } from "./rendering/table.js";
+import { MenuBackdrop } from "./rendering/backdrop.js";
+import { Confetti } from "./rendering/confetti.js";
+import { Input } from "./input/controls.js";
+import { UI } from "./ui/screens.js";
+
+GameEngine.onChoice(UI.showChoiceModal);
+UI.init();
+Input.init();
+
+const FIXED_DT = 1 / 60;
+let lastTime = performance.now();
+let accumulator = 0;
+let lastBackdrop = 0;
+let hudAccumulator = 0;
+
+const impacts = {
+  onTray(id) {
+    const st = GameEngine.state;
+    const slot = id === 8 ? (st.currentPlayer === 1 ? "upper" : "lower") : null;
+    SideRail.addBall(id, st.players[1].group, slot);
+  },
+  onPocket(b, pk) {
+    AudioEngine.playPocketDrop(b.id === 8);
+    VFX.onPocketDrop(b, pk);
+  },
+  onHit(a, b, impact) {
+    AudioEngine.playBallHit(impact);
+    VFX.onBallCollision(a, b, impact);
+  },
+  onCushion(b, nx, ny, speed) {
+    AudioEngine.playCushionHit(speed);
+    VFX.onCushionHit(b, nx, ny, speed);
+  },
+  onStop: VFX.onBallStopGlint
+};
+
+function mainLoop(now) {
+  const frameTime = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+
+  const st = GameEngine.state;
+  if (st.screen === "MENU") {
+    if (now - lastBackdrop >= 1000 / 30 || lastBackdrop === 0) {
+      MenuBackdrop.tickAndRender();
+      lastBackdrop = now;
+    }
+  } else if (st.screen === "GAME") {
+    if (!st.paused) {
+      accumulator += frameTime;
+      while (accumulator >= FIXED_DT) {
+        Input.processHeldKeys(FIXED_DT);
+        VFX.update(FIXED_DT, st.balls);
+        SideRail.update(FIXED_DT);
+
+        if (st.bannerTimer > 0) {
+          st.bannerTimer = Math.max(0, st.bannerTimer - FIXED_DT);
+        }
+
+        if (st.phase !== "GAME_OVER" && st.phase !== "CHOICE") {
+          st.matchTimeSec += FIXED_DT;
+        }
+
+        if (st.phase === "SIMULATING") {
+          const moving = Physics.step(st.balls, st.shotEvents, impacts);
+          if (!moving) {
+            GameEngine.evaluateTurnEnd();
+            UI.syncHUD();
+            if (st.phase === "GAME_OVER") UI.showEndModal();
+          }
+        } else if (st.phase === "AI_THINKING") {
+          AI.update(FIXED_DT * 1000);
+        } else if ((st.phase === "AIM" || st.phase === "BALL_IN_HAND" || st.phase === "SHOOTING") && st.mode !== "practice" && st.mode !== "challenge") {
+          st.turnTimer -= FIXED_DT;
+          if (st.turnTimer <= 0) {
+            GameEngine.handleTimeout();
+            UI.syncHUD();
+          }
+        }
+
+        accumulator -= FIXED_DT;
+      }
+
+      hudAccumulator += frameTime;
+      if (hudAccumulator >= 0.12) {
+        hudAccumulator = 0;
+        UI.syncHUD();
+      }
+    }
+    Renderer.render();
+    Confetti.tick();
+  }
+
+  requestAnimationFrame(mainLoop);
+}
+
+requestAnimationFrame(mainLoop);

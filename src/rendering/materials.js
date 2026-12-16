@@ -1,5 +1,6 @@
+
 // These passes are baked into the table cache, never into the simulation.
-const BlueFire = {
+export const BlueFire = {
   lightCloth(ctx, width, height, felt) {
     ctx.save();
     for (const x of [width * .28, width * .72]) {
