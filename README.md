@@ -1,4 +1,4 @@
-# 🎱 Salón Ocho 8 Ball
+# 🎱 Rack & Roll
 
 Juego de billar americano (8 Ball) para navegador, pensado para ordenador y jugado con ratón y teclado. Está inspirado en la jugabilidad de los juegos móviles de billar online, con nombre, logotipo y estética propios.
 
@@ -169,7 +169,3 @@ Los parámetros están en el objeto `CONFIG` dentro del código fuente (`src/`):
 - Más tacos, tapetes y modos de juego.
 
 ---
-
-## 📄 Licencia
-
-Proyecto personal con fines educativos. Puedes añadir aquí la licencia que prefieras (por ejemplo MIT).
