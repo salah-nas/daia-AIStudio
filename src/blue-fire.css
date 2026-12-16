@@ -63,3 +63,60 @@
   .equipment figcaption { font-size:12px; }
 }
 #save-warning { position:fixed; bottom:0; z-index:9999; background:#442209; color:white; padding:6px; pointer-events:none; }
+:focus-visible { outline:3px solid #fff3ae; outline-offset:2px; }
+.mix { display:grid; grid-template-columns:1fr 40% 4ch; align-items:center; gap:10px; font-size:14px; min-height:44px; }
+.mix input { min-width:0; accent-color:#46ceff; }
+.mix output { text-align:right; }
+#game-screen { height:100dvh; background:radial-gradient(ellipse at center,#073264,#030816 77%); }
+#game-screen .banner-toast {
+  position:static; flex:none; transform:none; padding:2px 6px; height:32px;
+  max-width:none; text-align:center; white-space:normal; display:grid;
+  place-items:center; border:none; font-size:12px; box-shadow:none; background:#05132a;
+}
+body.capture-mode #game-screen .banner-toast { display:none; }
+.table-stage { width:100%; overflow:hidden; }
+#game-screen .arena-layout { padding:4px 10px 10px; gap:8px; }
+#pool-canvas { max-width:100%; max-height:100%; }
+#game-screen .active-turn { border-color:#4cd5ff; background:linear-gradient(110deg,#0b3f69,#050e21); box-shadow:inset 0 0 16px #027aff44; }
+#game-screen .side-controls { border-color:#33609c; background:linear-gradient(#0b203c,#040b19); }
+#game-screen .power-meter { width:44px; min-height:36px; }
+#game-screen .power-block { min-height:0; }
+#game-screen .spin-widget { touch-action:none; }
+#game-screen .player-info { max-width:100%; }
+@media (max-width:960px),(max-height:620px) {
+  .hud-bar { padding:4px 6px; height:auto; gap:4px; }
+  .hud-bar .avatar-wrap { display:none; }
+  .hud-bar .player-hud { padding:3px 6px; }
+  .hud-bar .player-header { font-size:12px; gap:4px; }
+  .hud-bar .player-group { font-size:10px; }
+  .hud-bar .ball-rack { gap:3px; padding:2px; min-height:20px; }
+  .hud-bar .mini-ball { width:15px; height:15px; }
+  .hud-bar .hud-center { min-width:0; padding:3px 6px; justify-content:center; gap:6px; }
+  .hud-bar .turn-label { font-size:13px; }
+  .hud-bar .game-status-text { font-size:10px; }
+  #game-screen .banner-toast { height:28px; font-size:11px; line-height:1.05; }
+  #game-screen .arena-layout { padding:2px 5px 5px; gap:4px; }
+}
+@media (orientation:landscape) and (max-height:620px) {
+  #game-screen .hud-bar { grid-template-columns:1fr auto 1fr; grid-template-rows:auto; }
+  #game-screen .hud-center { grid-column:auto; order:0; }
+  #game-screen .arena-layout { flex-direction:row; }
+  #game-screen .side-controls {
+    display:grid; width:150px; height:100%; max-height:340px; gap:5px;
+    grid-template-columns:1fr 52px; grid-template-rows:1fr auto; padding:5px;
+  }
+  .control-label { display:none; }
+  .side-controls .power-block { height:100%; flex-direction:column; gap:3px; }
+  #game-screen .power-meter { flex:1; height:auto; }
+  .side-controls .spin-widget { width:min(17vh,70px); height:min(17vh,70px); }
+  .icon-actions { grid-column:1/-1; gap:3px; }
+  .tool-btn { height:32px; }
+}
+@media (orientation:portrait) and (max-width:680px) {
+  #game-screen .side-controls { display:grid; grid-template-columns:1fr 1fr 1.4fr; padding:8px; gap:4px; }
+  #game-screen .power-block { flex-direction:column; }
+  #game-screen .power-meter { flex:0 0 92px; }
+  #game-screen .tool-btn { height:44px; font-size:11px; }
+  .hud-bar .player-info { width:100%; }
+  .hud-bar .player-header { flex-wrap:wrap; }
+}

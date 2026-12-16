@@ -401,7 +401,7 @@ export const UI = (() => {
       ringEl.style.stroke = sec <= 7 ? "#ef4444" : (sec <= 14 ? "#eab308" : "#d8ae54");
 
       if (st.phase === "CHOICE") {
-        statusEl.textContent = "Esperando decisión WPA";
+        statusEl.textContent = "Elige cómo seguir";
       } else if (st.phase === "BALL_IN_HAND") {
         statusEl.textContent = st.kitchenOnly ? "Tras la línea · Fija la blanca" : "Bola en mano en toda la mesa";
       } else if (GameEngine.isPlayerOnEightBall(st.currentPlayer)) {
@@ -798,7 +798,7 @@ export const UI = (() => {
 
   function togglePause() {
     const st = GameEngine.state;
-    if (st.phase === "GAME_OVER") return;
+    if (st.phase === "GAME_OVER" || st.phase === "CHOICE") return;
     st.paused = !st.paused;
     syncQualityButtons();
     document.getElementById("pause-modal").classList.toggle("hidden", !st.paused);
@@ -948,6 +948,18 @@ export const UI = (() => {
 
   function init() {
     AudioEngine.setMuted(Storage.get().muted);
+    document.querySelectorAll("[data-setting]").forEach(input => {
+      const field = input.dataset.setting;
+      const update = () => {
+        input.nextElementSibling.textContent = input.value + "%";
+        Storage.get()[field] = Number(input.value);
+        AudioEngine.mix();
+      };
+      input.value = Storage.get()[field];
+      update();
+      input.addEventListener("input", update);
+      input.addEventListener("change", Storage.save);
+    });
     syncMuteButtons();
 
     document.getElementById("avatar-p1").innerHTML = createAvatarSvg(false);
@@ -980,7 +992,7 @@ export const UI = (() => {
     // Carrusel principal (5+1 placas 3D)
     document.getElementById("btn-play-ai").addEventListener("click", () => startMode("ai"));
     document.getElementById("btn-play-ai").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startMode("ai"); }
+      if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); startMode("ai"); }
     });
     document.getElementById("btn-event-card").addEventListener("click", () => {
       AudioEngine.playUiTick(680);

@@ -1,14 +1,51 @@
+import { Storage } from "../storage/profile.js";
 
 export const AudioEngine = (() => {
   let ctx = null;
   let muted = false;
+
+  let master, sfx, ambient;
+  function mix() {
+    if (!ctx) return;
+    const settings = Storage.get();
+    const now = ctx.currentTime;
+    master.gain.setTargetAtTime(muted || document.hidden ? 0 : settings.master / 100, now,.03);
+    sfx.gain.setTargetAtTime(settings.sounds / 100, now,.03);
+    ambient.gain.setTargetAtTime(settings.music / 100, now,.12);
+  }
+
+  // Capa ambiental opcional, con osciladores modulados lentamente.
+  function setupMix() {
+    master = ctx.createGain();
+    master.connect(ctx.destination);
+    sfx = ctx.createGain();
+    sfx.connect(master);
+    ambient = ctx.createGain();
+    ambient.gain.value = master.gain.value = 0;
+    ambient.connect(master);
+    for (const [i,hz] of [110,164.81,220.3,261.63,329.63].entries()) {
+      const voice = ctx.createOscillator(), swell = ctx.createOscillator();
+      const depth = ctx.createGain(), envelope = ctx.createGain();
+      voice.frequency.value = hz;
+      swell.frequency.value = .045+.023*i;
+      envelope.gain.value = depth.gain.value = .014;
+      swell.connect(depth).connect(envelope.gain);
+      voice.connect(envelope).connect(ambient);
+      swell.start();
+      voice.start();
+    }
+    document.addEventListener("visibilitychange", mix);
+    mix();
+  }
 
   function ensureCtx() {
     if (muted || typeof window === "undefined") return null;
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
       ctx = new AudioCtx();
+      setupMix();
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => {});
@@ -16,7 +53,7 @@ export const AudioEngine = (() => {
     return ctx;
   }
 
-  function setMuted(val) { muted = !!val; }
+  function setMuted(val) { muted = !!val; mix(); }
   function isMuted() { return muted; }
 
   function playUiTick(pitch = 660) {
@@ -30,7 +67,7 @@ export const AudioEngine = (() => {
     osc.frequency.exponentialRampToValueAtTime(pitch * 1.18, now + 0.03);
     gain.gain.setValueAtTime(0.03, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(sfx);
     osc.start(now);
     osc.stop(now + 0.04);
   }
@@ -47,7 +84,7 @@ export const AudioEngine = (() => {
     osc.frequency.exponentialRampToValueAtTime(55, now + 0.055);
     gain.gain.setValueAtTime(vol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(sfx);
     osc.start(now);
     osc.stop(now + 0.065);
   }
@@ -77,7 +114,7 @@ export const AudioEngine = (() => {
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
     o1.connect(g);
     o2.connect(g);
-    g.connect(ac.destination);
+    g.connect(sfx);
     o1.start(now);
     o2.start(now);
     o1.stop(now + 0.045);
@@ -97,7 +134,7 @@ export const AudioEngine = (() => {
     osc.frequency.exponentialRampToValueAtTime(48, now + 0.075);
     gain.gain.setValueAtTime(0.3 * strength, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(sfx);
     osc.start(now);
     osc.stop(now + 0.085);
   }
@@ -113,7 +150,7 @@ export const AudioEngine = (() => {
     osc.frequency.exponentialRampToValueAtTime(62, now + 0.16);
     gain.gain.setValueAtTime(0.32, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(sfx);
     osc.start(now);
     osc.stop(now + 0.18);
   }
@@ -131,7 +168,7 @@ export const AudioEngine = (() => {
     osc.frequency.exponentialRampToValueAtTime(340, now + 0.024);
     gain.gain.setValueAtTime(str, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(sfx);
     osc.start(now);
     osc.stop(now + 0.03);
   }
@@ -147,7 +184,7 @@ export const AudioEngine = (() => {
     osc.frequency.linearRampToValueAtTime(125, now + 0.22);
     gain.gain.setValueAtTime(0.09, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-    osc.connect(gain).connect(ac.destination);
+    osc.connect(gain).connect(sfx);
     osc.start(now);
     osc.stop(now + 0.25);
   }
@@ -163,7 +200,7 @@ export const AudioEngine = (() => {
       osc.frequency.setValueAtTime(freq, now + i * 0.09);
       gain.gain.setValueAtTime(0.14, now + i * 0.09);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
-      osc.connect(gain).connect(ac.destination);
+      osc.connect(gain).connect(sfx);
       osc.start(now + i * 0.09);
       osc.stop(now + i * 0.09 + 0.35);
     });
@@ -180,11 +217,11 @@ export const AudioEngine = (() => {
       osc.frequency.setValueAtTime(freq, now + i * 0.055);
       gain.gain.setValueAtTime(0.11, now + i * 0.055);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.28);
-      osc.connect(gain).connect(ac.destination);
+      osc.connect(gain).connect(sfx);
       osc.start(now + i * 0.055);
       osc.stop(now + i * 0.055 + 0.3);
     });
   }
 
-  return { setMuted, isMuted, playUiTick, playCueHit, playBallHit, playCushionHit, playPocketDrop, playRailClack, playFoul, playVictory, playChestOpen };
+  return { mix, setMuted, isMuted, playUiTick, playCueHit, playBallHit, playCushionHit, playPocketDrop, playRailClack, playFoul, playVictory, playChestOpen };
 })();

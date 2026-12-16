@@ -41,7 +41,17 @@ const impacts = {
   onStop: VFX.onBallStopGlint
 };
 
+new ResizeObserver(() => {
+  if (GameEngine.state.screen === "GAME") Renderer.resize();
+}).observe(document.getElementById("table-stage"));
+document.addEventListener("visibilitychange", () => {
+  lastTime = performance.now();
+  const st = GameEngine.state;
+  if (document.hidden && st.screen === "GAME" && !st.paused && st.phase !== "CHOICE") UI.togglePause();
+});
+
 function mainLoop(now) {
+  if (document.hidden) return requestAnimationFrame(mainLoop);
   const frameTime = Math.min(0.1, (now - lastTime) / 1000);
   lastTime = now;
 
@@ -71,6 +81,7 @@ function mainLoop(now) {
           const moving = Physics.step(st.balls, st.shotEvents, impacts);
           if (!moving) {
             GameEngine.evaluateTurnEnd();
+            UI.syncSpinDot();
             UI.syncHUD();
             if (st.phase === "GAME_OVER") UI.showEndModal();
           }
@@ -79,7 +90,9 @@ function mainLoop(now) {
         } else if ((st.phase === "AIM" || st.phase === "BALL_IN_HAND" || st.phase === "SHOOTING") && st.mode !== "practice" && st.mode !== "challenge") {
           st.turnTimer -= FIXED_DT;
           if (st.turnTimer <= 0) {
+            Input.cancel();
             GameEngine.handleTimeout();
+            UI.syncPowerMeter();
             UI.syncHUD();
           }
         }

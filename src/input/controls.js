@@ -1,3 +1,4 @@
+import { Storage } from "../storage/profile.js";
 import { CONFIG } from "../config.js";
 import { Physics } from "../physics/world.js";
 import { GameEngine } from "../game/match.js";
@@ -11,6 +12,20 @@ export const Input = (() => {
   let draggingSpin = false;
   let draggingPowerBar = false;
   const keysHeld = new Set();
+
+  let activePointer = null;
+
+  function cancel() {
+    keysHeld.clear();
+    activePointer = null;
+    const st = GameEngine.state;
+    if (st.phase === "SHOOTING") st.phase = "AIM";
+    if (pullingShot || draggingPowerBar) {
+      st.power = st.cuePullVisual = 0;
+      UI.syncPowerMeter();
+    }
+    pullingShot = draggingPowerBar = draggingSpin = false;
+  }
 
   function canHumanInteract() {
     const st = GameEngine.state;
@@ -48,6 +63,12 @@ export const Input = (() => {
 
   function init() {
     const canvas = Renderer.canvas;
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", cancel);
+    document.addEventListener("visibilitychange", cancel);
+    for (const id of ["btn-pause","btn-menu","btn-restart"]) {
+      document.getElementById(id).addEventListener("click",cancel,true);
+    }
 
     canvas.addEventListener("pointerdown", (e) => {
       if (!canHumanInteract()) return;
@@ -62,7 +83,7 @@ export const Input = (() => {
         UI.syncPowerMeter();
         return;
       }
-      if (e.button !== 0) return;
+      if (e.button !== 0 || !e.isPrimary || activePointer !== null) return;
 
       if (st.phase === "BALL_IN_HAND") {
         const cue = st.balls[0];
@@ -91,6 +112,12 @@ export const Input = (() => {
         }
       }
 
+      if (e.pointerType !== "mouse") {
+        const cue = st.balls[0];
+        if (Math.hypot(pos.y-cue.y,pos.x-cue.x) > CONFIG.physics.ballRadius)
+          st.aimAngle = Math.atan2(pos.y-cue.y,pos.x-cue.x);
+      }
+      activePointer = e.pointerId;
       pullingShot = true;
       st.phase = "SHOOTING";
       pullOrigin = { x: pos.x, y: pos.y };
@@ -100,10 +127,11 @@ export const Input = (() => {
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     window.addEventListener("pointermove", (e) => {
+      if (activePointer !== null && activePointer !== e.pointerId) return;
+      if (!canHumanInteract()) return;
+      if (activePointer === null && e.target !== canvas) return;
       if (draggingSpin) { updateSpinFromClient(e.clientX, e.clientY); return; }
       if (draggingPowerBar) { updatePowerBarFromClient(e.clientY); return; }
-      if (!canHumanInteract()) return;
-
       const st = GameEngine.state;
       const pos = Renderer.clientToTable(e.clientX, e.clientY);
       const cue = st.balls[0];
@@ -130,6 +158,9 @@ export const Input = (() => {
     });
 
     window.addEventListener("pointerup", (e) => {
+      if (activePointer !== e.pointerId) return;
+      activePointer = null;
+      if (!canHumanInteract()) return cancel();
       if (draggingSpin) { draggingSpin = false; return; }
       if (draggingPowerBar) {
         draggingPowerBar = false;
@@ -141,8 +172,10 @@ export const Input = (() => {
             return;
           }
           GameEngine.executeShot(st.power);
-          UI.syncPowerMeter();
+        } else {
+          st.power = st.cuePullVisual = 0;
         }
+        UI.syncPowerMeter();
         return;
       }
 
@@ -169,6 +202,10 @@ export const Input = (() => {
 
     const spinWidget = document.getElementById("spin-widget");
     spinWidget.addEventListener("pointerdown", (e) => {
+      if (!canHumanInteract() || GameEngine.state.phase !== "AIM" || !e.isPrimary ||
+          activePointer !== null || e.button !== 0) return;
+      activePointer = e.pointerId;
+      e.currentTarget.setPointerCapture(e.pointerId);
       e.preventDefault();
       draggingSpin = true;
       updateSpinFromClient(e.clientX, e.clientY);
@@ -181,6 +218,10 @@ export const Input = (() => {
 
     const powerMeter = document.getElementById("power-meter");
     powerMeter.addEventListener("pointerdown", (e) => {
+      if (!canHumanInteract() || GameEngine.state.phase !== "AIM" || !e.isPrimary ||
+          activePointer !== null || e.button !== 0) return;
+      activePointer = e.pointerId;
+      e.currentTarget.setPointerCapture(e.pointerId);
       if (!canHumanInteract() || GameEngine.state.phase !== "AIM") return;
       e.preventDefault();
       draggingPowerBar = true;
@@ -188,11 +229,21 @@ export const Input = (() => {
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown") {
+      if (e.code === "ShiftLeft" || e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown") {
         keysHeld.add(e.code);
       }
 
       const key = e.key.toLowerCase();
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches("input") && key !== "escape")) return;
+      if (["p","r","escape"].includes(key)) cancel();
+      if (["p","r","f"].includes(key) && document.querySelector(".modal-backdrop:not(.hidden):not(#pause-modal)")) return;
+      if (e.code === "Enter" && canHumanInteract() && GameEngine.state.phase === "BALL_IN_HAND" && !e.target.matches("button")) {
+        const st = GameEngine.state;
+        const cue = st.balls[0];
+        if (GameEngine.isValidCuePlacement(cue.x,cue.y,st.kitchenOnly)) st.phase = "AIM";
+      }
+      if (/^[1-6]$/.test(key) && canHumanInteract() && needsPocketDeclaration(GameEngine.state))
+        GameEngine.state.declaredPocket = Number(key)-1;
       if (key === "m") {
         UI.toggleMute();
       } else if (key === "f" && GameEngine.state.screen === "GAME") {
@@ -251,7 +302,7 @@ export const Input = (() => {
 
   function processHeldKeys(dtSec) {
     if (!canHumanInteract() || GameEngine.state.phase !== "AIM") return;
-    const speed = 0.75 * dtSec;
+    const speed = 0.75 * dtSec * Storage.get().sensitivity / 100 * (keysHeld.has("ShiftLeft") ? .15 : 1);
     if (keysHeld.has("ArrowLeft")) GameEngine.state.aimAngle -= speed;
     if (keysHeld.has("ArrowRight")) GameEngine.state.aimAngle += speed;
     if (keysHeld.has("ArrowUp")) {
@@ -266,5 +317,5 @@ export const Input = (() => {
     }
   }
 
-  return { init, processHeldKeys };
+  return { init, cancel, processHeldKeys };
 })();
