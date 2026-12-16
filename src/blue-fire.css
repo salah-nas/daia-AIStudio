@@ -1,0 +1,64 @@
+#menu-screen .bf-art {
+  inset: auto 1% 0 auto;
+  width: 41%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+#menu-screen .hero-mode-art { filter: saturate(1.15) brightness(1.1); }
+#menu-screen .hero-mode-scrim {
+  background: linear-gradient(95deg,#010919fa,#021127b0 39%,transparent 72%),
+              linear-gradient(0deg,#003c82aa,transparent 58%);
+}
+#menu-screen .hero-desc { max-width: 32ch; font: 500 15px/1.45 system-ui; color:#d5ecff; }
+#menu-screen .hero-cta-badge { text-shadow:0 1px #fff6; box-shadow:inset 0 1px white,0 3px #8f4b00,0 5px 22px #ffa60066; }
+#menu-screen .mode-showcase-card::after { background:none; }
+#menu-screen .mode-showcase-scrim { background:linear-gradient(0deg,#010818 3%,#010818ad 39%,transparent 78%); }
+#menu-screen .rail-module { box-shadow:inset 0 0 24px #007bff24,0 5px 16px #0006; border-color:#296294; }
+.embers {
+  position:absolute; right:22%; bottom:10%; z-index:2; pointer-events:none;
+  width:3px; height:3px; border-radius:50%; color:#91faff;
+  box-shadow:86px -10px,113px -64px,95px -115px,-97px -35px,-135px -65px,-78px -145px,66px -146px,131px -150px,-93px -120px,84px -76px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .embers { animation:rise 3.2s ease-out infinite; }
+}
+@keyframes rise {
+  from { transform:translate(-12px,20px); opacity:0 }
+  40% { opacity:1 }
+  to { transform:translate(24px,-140px); opacity:0 }
+}
+.equipment {
+  display:grid; grid-template-columns:52% 1fr; align-items:center;
+  gap:4%; padding:12px; margin:14px 0;
+  background:radial-gradient(ellipse at 30% 50%,#104579,#050e20 76%);
+  border:1px solid #296294; border-radius:16px;
+}
+.equipment canvas { width:100%; filter:drop-shadow(0 6px 6px #0009); }
+.equipment figcaption { display:grid; gap:5px; font-size:14px; color:#c6def2; }
+.equipment small { color:#6ee6ff; font:bold 10px system-ui; letter-spacing:1px; }
+.equipment strong { color:white; font-size:clamp(16px,3vw,26px); }
+#shop-modal .modal-actions { position:sticky; bottom:0; z-index:5; background:#0a1324f5; padding:10px; border-radius:12px; }
+#shop-modal .cue-tabs { flex-wrap:wrap; }
+@media (max-width:960px), (max-height:640px) {
+  #menu-screen { overflow-y:auto; }
+  #menu-screen .menu-shell { height:auto; overflow:visible; }
+  #menu-screen .arena-hub-grid { flex:none; grid-auto-rows:auto; }
+  #menu-screen .arena-main-stage { min-height:max-content; }
+  #menu-screen .hero-mode-card { flex:none; min-height:310px; }
+  #menu-screen .modes-deck-wrap { flex:none; height:258px; }
+}
+@media (max-width:680px) {
+  #menu-screen .arena-hub-grid { grid-template-columns:minmax(0,1fr); padding:12px; }
+  #menu-screen .hero-mode-card { min-height:290px; }
+  #menu-screen .bf-art { height:60%; width:45%; bottom:27%; opacity:1; }
+  #menu-screen .hero-desc { font-size:13px; max-width:58%; }
+  #menu-screen .hero-controls-row { gap:10px; flex-direction:column; align-items:flex-start; }
+  #menu-screen .inline-diff-btn { min-height:36px; }
+  #menu-screen .hero-cta-badge { width:100%; justify-content:center; }
+  #menu-screen .top-utility-cluster { gap:5px; justify-content:center; }
+  #shop-modal .shop-header-bar { flex-wrap:wrap; }
+  #shop-modal :is(.shop-grid,.shop-grid-3) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #shop-modal .modal-actions { flex-wrap:wrap; }
+  .equipment { padding:7px; }
+  .equipment figcaption { font-size:12px; }
+}

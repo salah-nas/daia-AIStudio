@@ -3190,6 +3190,7 @@
 
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Playball&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/blue-fire.css">
 </head>
 <body>
 
@@ -3380,12 +3381,13 @@
           <div class="hero-mode-card" id="btn-play-ai" role="button" tabindex="0">
             <img class="hero-mode-art" src="/src/assets/images/mode_duel_1v1_1797442412551.jpg" alt="Mesa profesional de Duelo 1 vs 1 en Rack &amp; Roll" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
             <div class="hero-mode-scrim" aria-hidden="true"></div>
-            <svg class="bf-art" viewBox="0 0 1000 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="bfBall" cx=".32" cy=".22" r=".8"><stop stop-color="#647eaa"/><stop offset=".24" stop-color="#14213c"/><stop offset=".72" stop-color="#02040c"/><stop offset="1" stop-color="#137cff"/></radialGradient><filter id="bfGlow"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="bfBolt"><stop stop-color="#0754ff"/><stop offset=".5" stop-color="#c5f8ff"/><stop offset="1" stop-color="#008dff"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#005dff" stroke-width="20" filter="url(#bfGlow)" opacity=".85"><path d="M0 310 Q170 370 320 320 T600 335 Q750 390 1000 250"/><path d="M1000 20 Q840 80 910 170 T790 360"/><path d="M0 20 Q100 85 30 180 T180 340"/></g><g stroke="url(#bfBolt)" stroke-width="3"><path d="M0 310 L80 328 130 315 195 350 280 326 330 342 420 310 500 345 590 325 650 356 730 310 810 342 900 280 1000 250"/><path d="M1000 20 L940 75 960 100 900 135 925 180 870 205 890 250 790 360"/><path d="M0 20 L55 75 30 105 85 155 40 180 110 240 80 270 180 340"/></g></g><circle cx="805" cy="213" r="115" fill="#087dff" opacity=".8" filter="url(#bfGlow)"/><circle cx="805" cy="213" r="104" fill="url(#bfBall)" stroke="#80dfff" stroke-width="2"/><ellipse cx="772" cy="145" rx="32" ry="12" fill="white" opacity=".25" transform="rotate(-25 772 145)"/><circle cx="795" cy="187" r="39" fill="#f3f5ef"/><text x="795" y="207" text-anchor="middle" font-family="Arial" font-size="57" font-weight="900" fill="#090d18">8</text></svg>
-<div class="hero-mode-content">
+            <img class="bf-art" src="/blue-eight.svg" alt="">
+            <span class="embers" aria-hidden="true"></span>
+            <div class="hero-mode-content">
               <div class="hero-mode-copy">
-                <span class="hero-kicker">Arena Principal · Reglas WPA Oficiales</span>
+                <span class="hero-kicker">Blue Fire Arena · Reglas WPA</span>
                 <h1 class="hero-title">Duelo <span>1 vs 1</span></h1>
-                <p class="hero-desc">Enfréntate a la IA táctica de Rack &amp; Roll, declara la tronera de la bola 8 y asciende en la clasificación semanal.</p>
+                <p class="hero-desc">Desafía a la IA y declara la tronera de la bola 8 para ganar.</p>
               </div>
               <div class="hero-controls-row">
                 <div class="inline-diff-bar" role="group" aria-label="Dificultad IA">
@@ -3706,41 +3708,15 @@
           </div>
         </div>
       </div>
-      <p class="modal-desc">Personaliza tu salón: combina tapetes y marcos para crear mesas con identidad propia. También puedes inspeccionar y equipar tus tacos legendarios. Todas las mesas conservan exactamente la misma geometría y física.</p>
-
-      <!-- Collection Power Header Card -->
-      <div class="collection-power-card">
-        <div style="flex:1; min-width:0;">
-          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--text-secondary); font-weight:800;">Collection Power</div>
-          <div style="font-size: 16px; font-weight: 800; color: #f8fafc; margin-top:2px;" class="tabular">20,500 <span style="color:var(--text-muted); font-size:13px;">/ 22,100</span></div>
-          <div style="max-width: 240px; height: 7px; background: rgba(255,255,255,0.08); border-radius: 4px; margin-top:8px; overflow:hidden; border: 1px solid rgba(255,255,255,0.06);">
-            <div style="width: 92%; height:100%; background: linear-gradient(90deg, #10b981, #e5b84b); box-shadow: 0 0 8px rgba(229,184,75,0.5);"></div>
-          </div>
-        </div>
-        <div class="collection-power-rank"><span>NV</span>57</div>
-      </div>
-
-      <!-- Botón de prueba / Recarga de Monedas -->
-      <div style="margin-bottom: 14px;">
-        <button type="button" id="btn-cheat-coins" class="btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background: linear-gradient(180deg, #f6d365, #d4a64a); color:#0b0f17; border-color:rgba(254,240,138,0.6); font-size:13px; padding: 10px; font-weight:800; box-shadow: 0 6px 18px rgba(229,184,75,0.28);">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2L14.8 8.2L21.5 9L16.5 13.6L17.9 20.2L12 16.9L6.1 20.2L7.5 13.6L2.5 9L9.2 8.2L12 2Z" fill="#0b0f17"/>
-          </svg>
-          Obtener +50,000 Monedas y Todos los Tacos Legendarios Gratis
-        </button>
-      </div>
-
-      <!-- Cues Category Tabs -->
-      <div class="cue-tabs" id="cue-tabs-container">
-        <button type="button" class="cue-tab active" data-tab="all">Todos Legendarios <span class="cue-badge">6</span></button>
-        <button type="button" class="cue-tab" data-tab="surprise">Surprise <span class="cue-badge">4</span></button>
-        <button type="button" class="cue-tab" data-tab="victory">Victory <span class="cue-badge">2</span></button>
-        <button type="button" class="cue-tab" data-tab="owned">En Propiedad</button>
-      </div>
-
-      <!-- Cues Grid Container -->
-      <div id="shop-cues" style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;"></div>
-
+      <figure class="equipment">
+        <canvas id="equipment-view" width="800" height="440" aria-hidden="true"></canvas>
+        <figcaption aria-live="polite">
+          <small>EQUIPO ACTIVO</small>
+          <strong id="active-cloth"></strong>
+          <span id="active-frame"></span>
+          <span id="active-stick"></span>
+        </figcaption>
+      </figure>
       <div class="shop-section-label"><span>Diseños completos de mesa</span><span style="font-size:11px;color:var(--text-muted);font-family:var(--font-sans);text-transform:none;letter-spacing:0;">Misma física · Nuevo aspecto</span></div>
       <div class="table-skin-grid" id="table-skin-grid">
         <button type="button" class="table-skin-card" data-table-preset="bluefire">
@@ -3774,6 +3750,28 @@
 
       <div class="shop-section-label"><span>Acabados del marco</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
       <div class="shop-grid-3" id="shop-woods"></div>
+
+      <div class="shop-section-label">Tacos legendarios</div>
+      <!-- Botón de prueba / Recarga de Monedas -->
+      <div style="margin-bottom: 14px;">
+        <button type="button" id="btn-cheat-coins" class="btn-primary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background: linear-gradient(180deg, #f6d365, #d4a64a); color:#0b0f17; border-color:rgba(254,240,138,0.6); font-size:13px; padding: 10px; font-weight:800; box-shadow: 0 6px 18px rgba(229,184,75,0.28);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L14.8 8.2L21.5 9L16.5 13.6L17.9 20.2L12 16.9L6.1 20.2L7.5 13.6L2.5 9L9.2 8.2L12 2Z" fill="#0b0f17"/>
+          </svg>
+          Obtener +50,000 Monedas y Todos los Tacos Legendarios Gratis
+        </button>
+      </div>
+
+      <!-- Cues Category Tabs -->
+      <div class="cue-tabs" id="cue-tabs-container">
+        <button type="button" class="cue-tab active" data-tab="all">Todos <span class="cue-badge">6</span></button>
+        <button type="button" class="cue-tab" data-tab="surprise">Surprise <span class="cue-badge">4</span></button>
+        <button type="button" class="cue-tab" data-tab="victory">Victory <span class="cue-badge">2</span></button>
+        <button type="button" class="cue-tab" data-tab="owned">En propiedad</button>
+      </div>
+
+      <!-- Cues Grid Container -->
+      <div id="shop-cues" style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;"></div>
 
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="btn-shop-to-options">Calidad y Audio</button>
@@ -4157,6 +4155,7 @@
     </div>
   </div>
 
+  <script src="/blue-fire.js"></script>
   <script>
   (() => {
     "use strict";
@@ -4526,7 +4525,7 @@
         chests: createDefaultChests(),
         muted: false,
         quality: "high",
-        equippedFelt: "emerald",
+        equippedFelt: "bluefire",
         equippedWood: "carbon_blue",
         equippedCue: "dragon_inferno",
         unlockedFelts: ["emerald", "sapphire", "burgundy", "obsidian", "bluefire", "arctic", "violetstorm", "crimson"],
@@ -7073,6 +7072,14 @@
         else if (cueId === "cyber_phantom") drawCyberPhantom(ctx);
         else drawDarkEmperor(ctx);
 
+        // Reflejo longitudinal sobre el barniz, recortado al contorno del taco.
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = vGrad(ctx, CY - 10, CY + 10, [
+          [0, "#ffffff00"], [.32, "#e5faff55"], [.48, "#ffffff00"],
+          [.8, "#04081533"], [1, "#04081500"]
+        ]);
+        ctx.fillRect(X_TIP, CY - 10, CUE_LEN, 20);
+
         return c;
       }
 
@@ -7150,7 +7157,9 @@
 
         if (withShadow) {
           ctx.save();
-          ctx.globalAlpha = 0.34;
+          ctx.globalAlpha = 0.38;
+          ctx.shadowColor = "#000";
+          ctx.shadowBlur = 6;
           ctx.translate(4, 7);
           ctx.fillStyle = "#000000";
           ctx.beginPath();
@@ -7380,6 +7389,8 @@
           drawDiamondMark(tableW - M * 0.46, dy);
         }
 
+        BlueFire.inlays(tctx, tableW, logicalH, M, wood);
+
         // 4. Tapete de fieltro procedural + iluminación cenital + viñeta
         tctx.save();
         tctx.translate(M, M);
@@ -7400,6 +7411,7 @@
         tctx.fillStyle = pat || felt.mid;
         tctx.fillRect(-16, -16, T.width + 32, T.height + 32);
 
+        BlueFire.lightCloth(tctx, T.width, T.height, felt);
         const clothLight = tctx.createRadialGradient(T.width * 0.5, T.height * 0.5, 40, T.width * 0.5, T.height * 0.5, T.width * 0.64);
         clothLight.addColorStop(0, "rgba(255, 255, 255, 0.13)");
         clothLight.addColorStop(0.5, "rgba(255, 255, 255, 0.02)");
@@ -7470,7 +7482,12 @@
 
         // 6. Troneras con aro metálico/cuero y profundidad interior
         for (const pk of Physics.pockets) {
-          tctx.fillStyle = "#17110d";
+          const rim = tctx.createLinearGradient(pk.x, pk.y - pk.r, pk.x, pk.y + pk.r);
+          rim.addColorStop(0, "#ba955a");
+          rim.addColorStop(.28, "#372919");
+          rim.addColorStop(.7, "#100d0b");
+          rim.addColorStop(1, "#695239");
+          tctx.fillStyle = rim;
           tctx.beginPath();
           tctx.arc(pk.x, pk.y, pk.r + 5.5, 0, Math.PI * 2);
           tctx.fill();
@@ -8086,7 +8103,28 @@
         return { x: lx, y: ly };
       }
 
-      return { canvas, resize, render, drawBall, clientToTable, invalidateCache, getActiveFelt, getActiveWood };
+      function previewEquipment() {
+        const felt = getActiveFelt();
+        const wood = getActiveWood();
+        const cue = getActiveCue();
+        const table = ensureTableCache(felt, wood, getPreset());
+        const view = document.getElementById("equipment-view");
+        const pen = view.getContext("2d");
+        pen.clearRect(0, 0, view.width, view.height);
+        pen.save();
+        const scale = view.width / tableW;
+        pen.scale(scale, scale);
+        pen.drawImage(table, 0, 0, logicalW, logicalH);
+        pen.translate(tableW * .15, logicalH * .68);
+        pen.rotate(-.27);
+        CueArsenalRenderer.drawTableCue(pen, cue.id, 0, tableW * .72, true);
+        pen.restore();
+        document.getElementById("active-cloth").textContent = felt.name;
+        document.getElementById("active-frame").textContent = wood.name;
+        document.getElementById("active-stick").textContent = cue.name;
+      }
+
+      return { previewEquipment, canvas, resize, render, drawBall, clientToTable, invalidateCache, getActiveFelt, getActiveWood };
     })();
 
     /* ==========================================================================
@@ -9209,11 +9247,9 @@
       let currentCueTab = "all";
       let inspectedCueId = CONFIG.shop.cues[0].id;
 
-      function renderShop() {
+      function renderTableOptions() {
         const d = Storage.get();
-        document.getElementById("shop-coins").textContent = d.coins;
-        document.getElementById("shop-gems").textContent = d.gems;
-
+        Renderer.previewEquipment();
         const feltsEl = document.getElementById("shop-felts");
         feltsEl.innerHTML = CONFIG.shop.felts.map(f => {
           const eq = d.equippedFelt === f.id;
@@ -9241,6 +9277,63 @@
             </button>
           `;
         }).join("");
+
+        const tablePresets = {
+          bluefire: { felt: "bluefire", wood: "carbon_blue" },
+          emerald: { felt: "emerald", wood: "walnut" },
+          arctic: { felt: "arctic", wood: "brushed_silver" },
+          inferno: { felt: "crimson", wood: "midnight_chrome" },
+          violet: { felt: "violetstorm", wood: "carbon_blue" },
+          classic: { felt: "burgundy", wood: "oak" }
+        };
+        const tableSkinGrid = document.getElementById("table-skin-grid");
+        if (tableSkinGrid) {
+          tableSkinGrid.querySelectorAll("[data-table-preset]").forEach(btn => {
+            const preset = tablePresets[btn.dataset.tablePreset];
+            if (!preset) return;
+            const selected = d.equippedFelt === preset.felt && d.equippedWood === preset.wood;
+            btn.classList.toggle("active", selected);
+            btn.setAttribute("aria-pressed", String(selected));
+            btn.onclick = () => {
+              if (selected) return;
+              AudioEngine.playUiTick(760);
+              d.equippedFelt = preset.felt;
+              d.equippedWood = preset.wood;
+              Storage.save();
+              Renderer.invalidateCache();
+              renderTableOptions();
+              syncProfile();
+            };
+          });
+        }
+
+        feltsEl.querySelectorAll("[data-felt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            AudioEngine.playUiTick(700);
+            d.equippedFelt = btn.dataset.felt;
+            Storage.save();
+            Renderer.invalidateCache();
+            renderTableOptions();
+          });
+        });
+
+        woodsEl.querySelectorAll("[data-wood]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            AudioEngine.playUiTick(640);
+            d.equippedWood = btn.dataset.wood;
+            Storage.save();
+            Renderer.invalidateCache();
+            renderTableOptions();
+          });
+        });
+
+      }
+
+      function renderShop() {
+        renderTableOptions();
+        const d = Storage.get();
+        document.getElementById("shop-coins").textContent = d.coins;
+        document.getElementById("shop-gems").textContent = d.gems;
 
         // Tabs UI update
         const tabsContainer = document.getElementById("cue-tabs-container");
@@ -9352,52 +9445,6 @@
             });
           });
         }
-
-        const tablePresets = {
-          bluefire: { felt: "bluefire", wood: "carbon_blue" },
-          emerald: { felt: "emerald", wood: "walnut" },
-          arctic: { felt: "arctic", wood: "brushed_silver" },
-          inferno: { felt: "crimson", wood: "midnight_chrome" },
-          violet: { felt: "violetstorm", wood: "carbon_blue" },
-          classic: { felt: "burgundy", wood: "oak" }
-        };
-        const tableSkinGrid = document.getElementById("table-skin-grid");
-        if (tableSkinGrid) {
-          tableSkinGrid.querySelectorAll("[data-table-preset]").forEach(btn => {
-            const preset = tablePresets[btn.dataset.tablePreset];
-            if (!preset) return;
-            btn.classList.toggle("active", d.equippedFelt === preset.felt && d.equippedWood === preset.wood);
-            btn.addEventListener("click", () => {
-              AudioEngine.playUiTick(760);
-              d.equippedFelt = preset.felt;
-              d.equippedWood = preset.wood;
-              Storage.save();
-              Renderer.invalidateCache();
-              renderShop();
-              syncProfile();
-            });
-          });
-        }
-
-        feltsEl.querySelectorAll("[data-felt]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            AudioEngine.playUiTick(700);
-            d.equippedFelt = btn.dataset.felt;
-            Storage.save();
-            Renderer.invalidateCache();
-            renderShop();
-          });
-        });
-
-        woodsEl.querySelectorAll("[data-wood]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            AudioEngine.playUiTick(640);
-            d.equippedWood = btn.dataset.wood;
-            Storage.save();
-            Renderer.invalidateCache();
-            renderShop();
-          });
-        });
 
         cuesEl.querySelectorAll("[data-cue]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -9800,10 +9847,13 @@
         document.getElementById("btn-play-practice").addEventListener("click", () => startMode("practice"));
 
         // Modales de Tienda, Visor 3D y Opciones
-        const openShop = () => {
+        const openShop = (event) => {
           AudioEngine.playUiTick(700);
           document.getElementById("shop-modal").classList.remove("hidden");
           renderShop();
+          const panel = document.querySelector("#shop-modal .modal-card");
+          panel.scrollTop = event?.currentTarget?.id === "btn-top-cues"
+            ? document.getElementById("cue-tabs-container").offsetTop - 12 : 0;
         };
         const openOptions = () => {
           AudioEngine.playUiTick(680);
@@ -10106,6 +10156,7 @@
     const FIXED_DT = 1 / 60;
     let lastTime = performance.now();
     let accumulator = 0;
+    let lastBackdrop = 0;
     let hudAccumulator = 0;
 
     function mainLoop(now) {
@@ -10114,7 +10165,10 @@
 
       const st = GameEngine.state;
       if (st.screen === "MENU") {
-        MenuBackdrop.tickAndRender();
+        if (now - lastBackdrop >= 1000 / 30 || lastBackdrop === 0) {
+          MenuBackdrop.tickAndRender();
+          lastBackdrop = now;
+        }
       } else if (st.screen === "GAME") {
         if (!st.paused) {
           accumulator += frameTime;
