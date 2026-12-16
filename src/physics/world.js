@@ -88,6 +88,38 @@ export const Physics = (() => {
     return { x: x1 + vx * t, y: y1 + vy * t };
   }
 
+  function strike(cue,angle,powerNorm,spinX=0,spinY=0) {
+    const clamped = Math.max(0.05, Math.min(1, powerNorm));
+    // Curva no lineal: máximo control en toques cortos, gran potencia al 100%
+    const curved = Math.pow(clamped, P.powerCurveExp);
+    const speed = P.minShotSpeed + curved * (P.maxShotSpeed - P.minShotSpeed);
+
+    cue.vx = Math.cos(angle) * speed;
+    cue.vy = Math.sin(angle) * speed;
+    cue.shotDirX = Math.cos(angle);
+    cue.shotDirY = Math.sin(angle);
+    cue.firstHitDone = false;
+    cue.slideTicks = Math.round(clamped * 28);
+    cue.spinFollowImpulse = 0;
+    cue.spinTop = -spinY * speed * P.spinTopBackFactor;
+    cue.spinSide = spinX * speed;
+
+    return clamped;
+  }
+
+  function events() {
+    return {
+      firstHitBallId: null,
+      firstHitStep: 0,
+      pocketed: [],
+      cushionHits: 0,
+      cushionAfterFirstHit: false,
+      breakCushionBalls: new Set(),
+      ballsOffTable: [],
+      simTick: 0
+    };
+  }
+
   function step(balls, shotEvents, effects = null) {
     let anyMoving = false;
     const R = P.ballRadius;
@@ -403,5 +435,5 @@ export const Physics = (() => {
     return { ghostX, ghostY, hitType, hitBall, hitNormal, dirX: dx, dirY: dy, dist: minT };
   }
 
-  return { pockets, cushionSegments, createBall, updateBallRotation, step, traceAimRay };
+  return { strike, events, pockets, cushionSegments, createBall, updateBallRotation, step, traceAimRay };
 })();

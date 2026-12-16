@@ -6,6 +6,7 @@ export const AI = (() => {
   const R = CONFIG.physics.ballRadius;
   let thinkElapsedMs = 0;
   let plannedShot = null;
+  let search = null;
 
   function isPathClear(balls, x1, y1, x2, y2, ignoreIds) {
     const dx = x2 - x1;
@@ -31,10 +32,8 @@ export const AI = (() => {
     return st.balls.filter(b => !b.pocketed && GameEngine.isLegalTarget(2, b.id));
   }
 
-  function evaluateShots() {
-    const st = GameEngine.state;
-    const cue = st.balls[0];
-    const candidates = getCandidateBalls();
+  function evaluateShots(balls = GameEngine.state.balls, candidates = getCandidateBalls()) {
+    const cue = balls[0];
     const shots = [];
     for (const target of candidates) {
       for (const pk of Physics.pockets) {
@@ -58,11 +57,16 @@ export const AI = (() => {
 
         const cutCos = cUx * pUx + cUy * pUy;
         if (cutCos < 0.16) continue;
-        if (!isPathClear(st.balls, cue.x, cue.y, ghostX, ghostY, [0, target.id])) continue;
-        if (!isPathClear(st.balls, target.x, target.y, pk.x, pk.y, [0, target.id])) continue;
+        if (!isPathClear(balls, cue.x, cue.y, ghostX, ghostY, [0, target.id])) continue;
+        if (!isPathClear(balls, target.x, target.y, pk.x, pk.y, [0, target.id])) continue;
 
+        const aim = Math.atan2(cDy,cDx);
+        if (Physics.traceAimRay(balls,cue.x,cue.y,aim).hitBall !== target) continue;
         const score = (cutCos * 140) - (distCueToGhost * 0.08) - (distToPocket * 0.11);
-        const power = Math.min(0.84, Math.max(0.32, (distCueToGhost + distToPocket) / 1150 + (1 - cutCos) * 0.22));
+        // v² = 2 a d, ajustando la transferencia normal al ángulo de corte.
+        const speed = 1.5 + Math.sqrt(2 * CONFIG.physics.rollingFriction *
+          (distCueToGhost + (distToPocket + 45) / (.975 * cutCos)**2));
+        const power = Math.min(.9, Math.max(.28, ((speed-1.5)/34.5)**(1/CONFIG.physics.powerCurveExp)));
         shots.push({ angle: Math.atan2(cDy, cDx), power, score, pocketId: pk.id, targetId: target.id });
       }
     }
@@ -97,41 +101,97 @@ export const AI = (() => {
     cue.y = bestPos.y;
   }
 
+  // Primer contacto legal directo o de una banda, sin mover el estado de juego.
+  function safety(balls, targets, allowRail) {
+    const cue = balls[0];
+    const options = [];
+    for (const t of targets) {
+      const mirrors = [[t.x,t.y]];
+      // El rebote pierde velocidad normal, por eso la imagen se aleja de la banda.
+      const mirror = (value,rail) => rail+(rail-value)/CONFIG.physics.restitutionCushion;
+      if (allowRail) mirrors.push([mirror(t.x,R),t.y],[mirror(t.x,CONFIG.table.width-R),t.y],
+        [t.x,mirror(t.y,R)],[t.x,mirror(t.y,CONFIG.table.height-R)]);
+      for (const [x,y] of mirrors) {
+        const angle = Math.atan2(y-cue.y,x-cue.x);
+        const ray = Physics.traceAimRay(balls,cue.x,cue.y,angle);
+        let hit = ray, distance = ray.dist;
+        if (allowRail && ray.hitType === "cushion") {
+          const n = ray.hitNormal;
+          const impulse = (1+CONFIG.physics.restitutionCushion)*(ray.dirX*n.x+ray.dirY*n.y);
+          const outgoing = Math.atan2(ray.dirY-impulse*n.y,ray.dirX-impulse*n.x);
+          hit = Physics.traceAimRay(balls,ray.ghostX+n.x*.1,ray.ghostY+n.y*.1,outgoing);
+          distance += hit.dist / CONFIG.physics.restitutionCushion**2;
+        }
+        if (hit.hitBall !== t) continue;
+        const pockets = Physics.pockets.map(p=>({p,dist:Math.hypot(p.x-t.x,p.y-t.y)}));
+        const nearest = pockets.sort((a,b)=>a.dist-b.dist)[0];
+        options.push({angle, distance, targetId:t.id, pocketId:nearest.p.id,
+          power:Math.min(.85,.38+distance/3000)});
+      }
+    }
+    return options.sort((a,b)=>a.distance-b.distance)[0];
+  }
+
+  // Experto: repartir la búsqueda entre ticks. Simular hasta tres tiros candidatos
+  // y valorar la siguiente oportunidad desde la posición final de la blanca.
+  function* lookAhead(st,shots) {
+    let best = shots[0], bestScore = -Infinity;
+    for (const shot of shots.slice(0,3)) {
+      const balls = structuredClone(st.balls);
+      const events = Physics.events();
+      Physics.strike(balls[0],shot.angle,shot.power);
+      let moving = true;
+      for (let tick=0; moving && tick<480; tick++) {
+        moving = Physics.step(balls,events);
+        if (tick%20===19) yield;
+      }
+      if (moving || balls[0].pocketed || events.ballsOffTable.length ||
+          events.firstHitBallId !== shot.targetId || (shot.targetId!==8 && balls.some(b=>b.id===8 && b.pocketed))) continue;
+      const success = events.pocketed.some(e=>e.ballId===shot.targetId && e.pocketId===shot.pocketId);
+      const group = GameEngine.getGroupOfBall(shot.targetId);
+      let next = balls.filter(b=>!b.pocketed && GameEngine.getGroupOfBall(b.id)===group);
+      if (!next.length) next = balls.filter(b=>!b.pocketed && b.id===8);
+      const follow = success ? evaluateShots(balls,next)[0] : null;
+      const score = shot.score + (success ? 240 : 0) + (follow ? 30+follow.score*.4 : 0);
+      if (score>bestScore) { best=shot; bestScore=score; }
+    }
+    return best;
+  }
+
+  function select(shot,cfg) {
+    if (GameEngine.isPlayerOnEightBall(2)) GameEngine.state.declaredPocket = shot.pocketId;
+    plannedShot = {
+      angle:shot.angle+(Math.random()*2-1)*cfg.angleJitter,
+      power:Math.min(.92,Math.max(.25,shot.power+(Math.random()*2-1)*cfg.powerJitter))
+    };
+  }
+
   function update(dtMs) {
     const st = GameEngine.state;
     if (st.phase !== "AI_THINKING") { thinkElapsedMs = 0; plannedShot = null; return; }
     const cfg = CONFIG.ai.difficulties[st.difficulty];
-    if (!plannedShot) {
+    if (!plannedShot && !search) {
       if (st.isBreakShot) {
-        plannedShot = {
-          angle: (Math.random() - 0.5) * 0.04,
-          power: 0.96
-        };
+        plannedShot = { angle:(Math.random()-.5)*.04, power:.96 };
       } else {
         const shots = evaluateShots();
-        if (shots.length > 0) {
-          const idx = Math.floor(Math.random() * Math.min(cfg.pickTopN, shots.length));
-          const chosen = shots[idx];
-          if (GameEngine.isPlayerOnEightBall(2)) st.declaredPocket = chosen.pocketId;
-          plannedShot = {
-            angle: chosen.angle + (Math.random() * 2 - 1) * cfg.angleJitter,
-            power: Math.min(0.92, Math.max(0.28, chosen.power + (Math.random() * 2 - 1) * cfg.powerJitter))
-          };
+        if (shots.length && st.difficulty === "expert") {
+          search = lookAhead(st,shots);
+        } else if (shots.length) {
+          select(shots[Math.floor(Math.random()*Math.min(cfg.pickTopN,shots.length))],cfg);
         } else {
-          const legal = getCandidateBalls();
-          const cue = st.balls[0];
-          if (legal.length > 0) {
-            const t = legal[Math.floor(Math.random() * legal.length)];
-            if (GameEngine.isPlayerOnEightBall(2)) st.declaredPocket = Math.floor(Math.random() * 6);
-            plannedShot = {
-              angle: Math.atan2(t.y - cue.y, t.x - cue.x) + (Math.random() * 2 - 1) * cfg.angleJitter * 1.4,
-              power: 0.56
-            };
-          } else {
-            plannedShot = { angle: 0, power: 0.5 };
-          }
+          const targets = getCandidateBalls();
+          const t = targets[0], cue = st.balls[0];
+          const defense = safety(st.balls,targets,["hard","expert"].includes(st.difficulty));
+          select(defense ?? {angle:t ? Math.atan2(t.y-cue.y,t.x-cue.x) : 0,power:.56,pocketId:0},cfg);
         }
       }
+    }
+    if (search) {
+      const result = search.next();
+      if (!result.done) return;
+      select(result.value,cfg);
+      search = null;
     }
 
     thinkElapsedMs += dtMs;
@@ -154,7 +214,7 @@ export const AI = (() => {
     }
   }
 
-  function reset() { plannedShot = null; thinkElapsedMs = 0; }
+  function reset() { search = null; plannedShot = null; thinkElapsedMs = 0; }
 
-  return { reset, update, placeCueBall, evaluateShots };
+  return { safety, reset, update, placeCueBall, evaluateShots };
 })();

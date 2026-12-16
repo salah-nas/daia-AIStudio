@@ -245,33 +245,8 @@ export const GameEngine = (() => {
         !["AIM","SHOOTING","AI_THINKING"].includes(state.phase)) return;
     const cue = state.balls[0];
     if (!cue || cue.pocketed) return;
-    const clamped = Math.max(0.05, Math.min(1, powerNorm));
-    // Curva no lineal: máximo control en toques cortos, gran potencia al 100%
-    const curved = Math.pow(clamped, CONFIG.physics.powerCurveExp);
-    const speed = CONFIG.physics.minShotSpeed + curved * (CONFIG.physics.maxShotSpeed - CONFIG.physics.minShotSpeed);
-
-    cue.vx = Math.cos(state.aimAngle) * speed;
-    cue.vy = Math.sin(state.aimAngle) * speed;
-    cue.shotDirX = Math.cos(state.aimAngle);
-    cue.shotDirY = Math.sin(state.aimAngle);
-    cue.firstHitDone = false;
-    cue.slideTicks = Math.round(clamped * 28);
-    cue.spinFollowImpulse = 0;
-    cue.spinTop = -state.spinY * speed * CONFIG.physics.spinTopBackFactor;
-    cue.spinSide = state.spinX * speed;
-
-    state.shotEvents = {
-      isBreak: state.isBreakShot,
-      onEight: isPlayerOnEightBall(state.currentPlayer),
-      firstHitBallId: null,
-      firstHitStep: 0,
-      pocketed: [],
-      cushionHits: 0,
-      cushionAfterFirstHit: false,
-      breakCushionBalls: new Set(),
-      ballsOffTable: [],
-      simTick: 0
-    };
+    const clamped = Physics.strike(cue,state.aimAngle,powerNorm,state.spinX,state.spinY);
+    state.shotEvents = { ...Physics.events(), onEight:isPlayerOnEightBall(state.currentPlayer) };
     state.phase = "SIMULATING";
     state.power = 0;
     state.cuePullVisual = 0;

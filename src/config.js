@@ -48,9 +48,10 @@ export const CONFIG = {
   ai: {
     thinkTimeMs: 750,
     difficulties: {
-      easy:   { label: "Fácil",   angleJitter: 0.085, powerJitter: 0.22, pickTopN: 4, bankChance: 0.05 },
-      medium: { label: "Medio",   angleJitter: 0.032, powerJitter: 0.11, pickTopN: 2, bankChance: 0.25 },
-      hard:   { label: "Difícil", angleJitter: 0.008, powerJitter: 0.04, pickTopN: 1, bankChance: 0.55 }
+      easy:   { label: "Fácil",   angleJitter: 0.085, powerJitter: 0.22, pickTopN: 4 },
+      medium: { label: "Medio",   angleJitter: 0.032, powerJitter: 0.11, pickTopN: 2 },
+      hard:   { label: "Difícil", angleJitter: 0.008, powerJitter: 0.04, pickTopN: 1 },
+      expert: { label: "Experto", angleJitter: 0.002, powerJitter: 0.012, pickTopN: 1 }
     }
   },
   // --- PARÁMETROS VISUALES Y PREAJUSTES DE CALIDAD ---
