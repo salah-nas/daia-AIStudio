@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800;1,900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
        SISTEMA VISUAL RACK & ROLL — ARENA BILLAR AAA
@@ -2944,6 +2944,162 @@
         transition-duration: 0.01ms !important;
       }
     }
+  
+    /* ==========================================================================
+       RACK & ROLL — BLUE FIRE EDITION (SOLO INTERFAZ Y COSMÉTICOS DE MESA)
+       La mesa conserva dimensiones, colisiones y motor físico originales.
+       ========================================================================== */
+    :root {
+      --emerald-bright: #7dd3fc;
+      --accent-emerald: #0ea5e9;
+      --emerald-deep: #0369a1;
+      --emerald-glow: rgba(14, 165, 233, 0.42);
+      --accent-electric: #38bdf8;
+      --electric-deep: #0284c7;
+      --electric-glow: rgba(56, 189, 248, 0.42);
+      --font-display: "Barlow Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
+    }
+
+    #menu-screen .menu-scrim {
+      background:
+        radial-gradient(ellipse 66% 48% at 28% 22%, rgba(14, 165, 233, 0.23) 0%, transparent 70%),
+        radial-gradient(ellipse 48% 42% at 84% 18%, rgba(59, 130, 246, 0.18) 0%, transparent 72%),
+        radial-gradient(ellipse 55% 48% at 82% 86%, rgba(34, 211, 238, 0.14) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(3, 7, 18, 0.64) 0%, rgba(3, 7, 18, 0.82) 58%, rgba(2, 6, 16, 0.96) 100%),
+        repeating-linear-gradient(135deg, rgba(125, 211, 252, 0.018) 0 1px, transparent 1px 10px);
+      overflow: hidden;
+    }
+
+    #menu-screen .menu-scrim::before {
+      content: "";
+      position: absolute;
+      inset: -18%;
+      pointer-events: none;
+      opacity: 0.58;
+      filter: blur(28px);
+      background:
+        radial-gradient(ellipse 12% 42% at 14% 62%, rgba(14,165,233,.34), transparent 72%),
+        radial-gradient(ellipse 10% 38% at 32% 78%, rgba(37,99,235,.30), transparent 74%),
+        radial-gradient(ellipse 14% 44% at 70% 20%, rgba(56,189,248,.26), transparent 72%),
+        radial-gradient(ellipse 12% 42% at 88% 64%, rgba(29,78,216,.32), transparent 74%);
+      animation: blueFireDrift 10s ease-in-out infinite alternate;
+    }
+
+    #menu-screen .menu-scrim::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background: repeating-linear-gradient(118deg, transparent 0 13%, rgba(56,189,248,.22) 13.15%, transparent 13.5% 27%);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      animation: blueEnergySweep 13s linear infinite;
+    }
+
+    @keyframes blueFireDrift {
+      0% { transform: translate3d(-2%, 1%, 0) scale(.96) rotate(-2deg); }
+      100% { transform: translate3d(2%, -2%, 0) scale(1.06) rotate(2deg); }
+    }
+
+    @keyframes blueEnergySweep {
+      from { transform: translateX(-8%); }
+      to { transform: translateX(8%); }
+    }
+
+    #menu-screen .hero-title,
+    #menu-screen .mode-name,
+    #menu-screen .modes-deck-title,
+    #menu-screen .rail-arsenal-title,
+    #menu-screen .rail-league-title,
+    #menu-screen .hero-cta-badge,
+    #menu-screen .boot-title,
+    .modal-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      letter-spacing: .025em;
+    }
+
+    #menu-screen .hero-title {
+      text-shadow: 0 3px 0 rgba(2, 6, 23, .72), 0 0 22px rgba(56,189,248,.28);
+    }
+
+    #menu-screen .mode-showcase-card,
+    #menu-screen .hero-mode-card {
+      isolation: isolate;
+      border-color: rgba(56,189,248,.48);
+      box-shadow: 0 14px 34px rgba(0,0,0,.62), 0 0 18px rgba(14,165,233,.10);
+    }
+
+    #menu-screen .mode-showcase-card::after,
+    #menu-screen .hero-mode-card::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: 1;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: .48;
+      background: linear-gradient(118deg, transparent 12%, rgba(125,211,252,.0) 34%, rgba(125,211,252,.34) 48%, rgba(37,99,235,.08) 56%, transparent 74%);
+      transform: translateX(-115%);
+      animation: blueCardFlare 7s ease-in-out infinite;
+    }
+
+    @keyframes blueCardFlare {
+      0%, 62% { transform: translateX(-115%); opacity: 0; }
+      72% { opacity: .62; }
+      100% { transform: translateX(115%); opacity: 0; }
+    }
+
+    #menu-screen .hero-cta-badge {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 52%, #075985 100%);
+      border-color: rgba(186,230,253,.8);
+      color: #031323;
+      box-shadow: 0 8px 24px rgba(14,165,233,.34), inset 0 1px 0 rgba(255,255,255,.55);
+    }
+
+    #menu-screen .inline-diff-btn.active,
+    #menu-screen .rail-action-btn.shop {
+      background: linear-gradient(180deg, #38bdf8, #0369a1);
+      border-color: rgba(186,230,253,.72);
+      box-shadow: 0 0 18px rgba(56,189,248,.28), inset 0 1px 0 rgba(255,255,255,.25);
+    }
+
+    #menu-screen .rail-module,
+    #menu-screen .club-panel,
+    #menu-screen .glass-panel {
+      border-color: rgba(56,189,248,.34);
+    }
+
+    #menu-screen .arena-topbar::after {
+      background: linear-gradient(90deg, transparent, #0284c7, #7dd3fc, #2563eb, transparent);
+      box-shadow: 0 0 14px rgba(56,189,248,.55);
+    }
+
+    #menu-screen .season-track,
+    #menu-screen .tb-gold-track {
+      border-color: rgba(56,189,248,.35);
+    }
+
+    #menu-screen .season-fill {
+      background: linear-gradient(90deg, #075985, #0ea5e9, #67e8f9);
+      box-shadow: 0 0 12px rgba(56,189,248,.48);
+    }
+
+    #menu-screen .shop-item:hover,
+    #menu-screen .shop-item.equipped {
+      border-color: rgba(56,189,248,.82);
+      box-shadow: 0 0 18px rgba(14,165,233,.2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #menu-screen .menu-scrim::before,
+      #menu-screen .menu-scrim::after,
+      #menu-screen .mode-showcase-card::after,
+      #menu-screen .hero-mode-card::after {
+        animation: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3442,7 +3598,7 @@
       <div class="shop-header-bar">
         <div>
           <div class="modal-kicker">Rack &amp; Roll · Personalización Pro</div>
-          <h2 id="shop-title" class="modal-title" style="margin-bottom:0;">Arsenal Legendario · Tacos MAX</h2>
+          <h2 id="shop-title" class="modal-title" style="margin-bottom:0;">Colección Pro · Tacos y Mesas</h2>
         </div>
         <div class="shop-wallets">
           <div class="shop-wallet-pill tabular" title="Monedas">
@@ -3460,7 +3616,7 @@
           </div>
         </div>
       </div>
-      <p class="modal-desc">Siluetas esculpidas en 3D con cuchillas, garras, alas y núcleos de energía. Haz clic en cualquier taco para inspeccionarlo en vista panorámica o equípalo para jugar con él.</p>
+      <p class="modal-desc">Personaliza tu salón: combina tapetes y marcos para crear mesas con identidad propia. También puedes inspeccionar y equipar tus tacos legendarios. Todas las mesas conservan exactamente la misma geometría y física.</p>
 
       <!-- Collection Power Header Card -->
       <div class="collection-power-card">
@@ -3495,10 +3651,10 @@
       <!-- Cues Grid Container -->
       <div id="shop-cues" style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;"></div>
 
-      <div class="shop-section-label"><span>Tapete de juego</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
+      <div class="shop-section-label"><span>Colección de mesas · Tapetes</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
       <div class="shop-grid" id="shop-felts"></div>
 
-      <div class="shop-section-label"><span>Madera del marco y bandeja</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
+      <div class="shop-section-label"><span>Acabados del marco</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
       <div class="shop-grid-3" id="shop-woods"></div>
 
       <div class="modal-actions">
@@ -3986,12 +4142,19 @@
           { id: "emerald",  name: "Verde Clásico", light: "#1b7f50", mid: "#115e3b", dark: "#093c25" },
           { id: "sapphire", name: "Azul Torneo",   light: "#1f69a1", mid: "#144973", dark: "#0a2a45" },
           { id: "burgundy", name: "Rojo Burdeos",  light: "#8e2739", mid: "#661826", dark: "#3e0b15" },
-          { id: "obsidian", name: "Negro Carbón",  light: "#303844", mid: "#1f252e", dark: "#12161c" }
+          { id: "obsidian", name: "Negro Carbón",  light: "#303844", mid: "#1f252e", dark: "#12161c" },
+          { id: "bluefire", name: "Blue Fire Arena", light: "#249cff", mid: "#0759b8", dark: "#06254f" },
+          { id: "arctic", name: "Arctic Ice", light: "#67e8f9", mid: "#0e7490", dark: "#083344" },
+          { id: "violetstorm", name: "Violet Storm", light: "#a78bfa", mid: "#6d28d9", dark: "#2e1065" },
+          { id: "crimson", name: "Crimson Night", light: "#f87171", mid: "#991b1b", dark: "#450a0a" }
         ],
         woods: [
-          { id: "oak",    name: "Roble",  light: "#8b5e34", mid: "#694221", dark: "#432811", grain: "rgba(25,12,4,0.22)" },
-          { id: "walnut", name: "Nogal",  light: "#5d351c", mid: "#422411", dark: "#271408", grain: "rgba(12,5,2,0.28)" },
-          { id: "ebony",  name: "Ébano",  light: "#2c2a2e", mid: "#1b1a1d", dark: "#0f0e11", grain: "rgba(255,255,255,0.05)" }
+          { id: "oak", name: "Roble", light: "#8b5e34", mid: "#694221", dark: "#432811", grain: "rgba(25,12,4,0.22)" },
+          { id: "walnut", name: "Nogal", light: "#5d351c", mid: "#422411", dark: "#271408", grain: "rgba(12,5,2,0.28)" },
+          { id: "ebony", name: "Ébano", light: "#2c2a2e", mid: "#1b1a1d", dark: "#0f0e11", grain: "rgba(255,255,255,0.05)" },
+          { id: "carbon_blue", name: "Carbono Azul", light: "#315b85", mid: "#142b48", dark: "#071426", grain: "rgba(125,211,252,0.12)" },
+          { id: "brushed_silver", name: "Acero Plateado", light: "#cbd5e1", mid: "#64748b", dark: "#1e293b", grain: "rgba(255,255,255,0.16)" },
+          { id: "midnight_chrome", name: "Cromo Midnight", light: "#52647b", mid: "#202d40", dark: "#080d17", grain: "rgba(96,165,250,0.12)" }
         ],
         cues: [
           { id: "dragon_inferno", name: "Dragon Inferno", category: "surprise", tier: "Legendary Level MAX", price: 380, fragments: 1, maxFragments: 1, force: 5, aim: 5, spin: 5, time: 5, butt: "#7c2d12", shaft: "#fef08a", ring: "#ef4444", wrap: "#c2410c", accent: "#fbbf24", theme: "fire", lore: "Escamas metálicas forjadas a fuego, espinas dorsales dentadas, cuernos curvos de dragón en el puente y una triple garra trasera aprisionando un núcleo de magma." },
@@ -4246,9 +4409,9 @@
         muted: false,
         quality: "high",
         equippedFelt: "emerald",
-        equippedWood: "walnut",
+        equippedWood: "carbon_blue",
         equippedCue: "dragon_inferno",
-        unlockedFelts: ["emerald", "sapphire", "burgundy", "obsidian"],
+        unlockedFelts: ["emerald", "sapphire", "burgundy", "obsidian", "bluefire", "arctic", "violetstorm", "crimson"],
         unlockedCues: ["classic", "espana", "dragon_inferno", "crystal_blade", "archangel", "demon_king", "cyber_phantom", "dark_emperor"]
       };
 
@@ -4270,7 +4433,7 @@
             lastDailyClaim: typeof parsed.lastDailyClaim === "number" ? parsed.lastDailyClaim : 0,
             chests: Array.isArray(parsed.chests) && parsed.chests.length === 4 ? parsed.chests : createDefaultChests(),
             quality: CONFIG.graphics.presets[parsed.quality] ? parsed.quality : "high",
-            equippedWood: CONFIG.shop.woods.some(w => w.id === parsed.equippedWood) ? parsed.equippedWood : "walnut",
+            equippedWood: CONFIG.shop.woods.some(w => w.id === parsed.equippedWood) ? parsed.equippedWood : "carbon_blue",
             equippedFelt: CONFIG.shop.felts.some(f => f.id === parsed.equippedFelt) ? parsed.equippedFelt : "emerald",
             equippedCue: CONFIG.shop.cues.some(c => c.id === parsed.equippedCue) ? parsed.equippedCue : "dragon_inferno",
             unlockedFelts: defaults.unlockedFelts,
