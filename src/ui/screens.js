@@ -77,10 +77,27 @@ export const UI = (() => {
     const sXp = Math.min(220, d.seasonXp || 0);
     document.getElementById("season-val").textContent = `${sXp}/220`;
     document.getElementById("season-fill").style.width = `${Math.round((sXp / 220) * 100)}%`;
-    document.getElementById("season-tier").textContent = String(7 + Math.floor((d.seasonXp || 0) / 220));
+    document.getElementById("season-tier").textContent = String(Number(sXp>=40)+Number(sXp>=220));
     const smXp = document.getElementById("season-modal-xp");
     if (smXp) smXp.textContent = `${d.seasonXp || 0} / 220 XP`;
 
+    document.getElementById("leaderboard-timer").textContent = d.played + " duelos IA · " + d.wins + " victorias";
+    document.getElementById("results").textContent = d.played
+      ? d.played + " duelos IA · " + Math.round(100*d.wins/d.played) + "% victorias · Mejor racha " + d.bestStreak
+      : "Completa un duelo contra la IA para registrar estadísticas.";
+    document.getElementById("offer-timer").textContent = d.offerClaimed ? "Canjear" : "Recoger";
+    document.getElementById("achievements").replaceChildren(...[
+      [d.wins>=1,"Primera victoria contra la IA"],
+      [d.bestStreak>=3,"Tres victorias consecutivas"],
+      [d.challengeBest>0,"Puntuar en el reto de precisión"],
+      [cuesCount===cuesTotal,"Coleccionar todos los tacos"]
+    ].map(([earned,title]) => {
+      const row = document.createElement("div");
+      row.className = "club-row" + (earned ? " highlight" : "");
+      row.textContent = (earned ? "✓ " : "Pendiente · ") + title;
+      return row;
+    }));
+    document.getElementById("save-warning").hidden = Storage.canSave();
     const readyChests = (d.chests || []).filter(c => c.status === "ready" || (c.status === "unlocking" && Date.now() >= c.unlockEnd)).length;
     const rewardsCount = readyChests + (Storage.canClaimDaily() ? 1 : 0);
     const rwBadge = document.getElementById("prof-rewards-badge");
@@ -95,7 +112,7 @@ export const UI = (() => {
   }
 
   let activeChestIdx = 0;
-  const chestCities = ["Madrid", "Las Vegas", "Montecarlo", "Tokio", "París", "Roma"];
+  const chestCities = Storage.cities;
 
   function getChestSvg(tier, isReady) {
     const trim = tier === "Oro" ? "#f6d365" : (tier === "Plata" ? "#38bdf8" : "#10b981");
@@ -211,7 +228,7 @@ export const UI = (() => {
       syncProfile();
     };
 
-    if (c.status === "ready") {
+    if (c.status === "ready" || (c.status === "unlocking" && Date.now() >= c.unlockEnd)) {
       grantAndCycle();
     } else if (c.status === "unlocking") {
       if (d.cash >= 3) {
@@ -628,23 +645,6 @@ export const UI = (() => {
 
 
 
-    const cheatBtn = document.getElementById("btn-cheat-coins");
-    if (cheatBtn && !cheatBtn.dataset.wired) {
-      cheatBtn.dataset.wired = "true";
-      cheatBtn.addEventListener("click", () => {
-        AudioEngine.playUiTick(880);
-        const d = Storage.get();
-        d.coins += 50000;
-        d.gems += 500;
-        d.unlockedCues = ["classic", "espana", "dragon_inferno", "crystal_blade", "archangel", "demon_king", "cyber_phantom", "dark_emperor"];
-        Storage.save();
-        renderShop();
-        syncProfile();
-        if (typeof GameEngine !== "undefined" && GameEngine.showBanner) {
-          GameEngine.showBanner("¡50,000 monedas añadidas y todos los tacos legendarios desbloqueados!", "info", 3.0);
-        }
-      });
-    }
   }
 
   function openCueInspect(cueId) {
@@ -762,6 +762,7 @@ export const UI = (() => {
       xp = 40;
       gems = 1;
     }
+    Storage.recordMatch(st);
     Storage.addReward(coins, xp, st.mode === "ai" && won, gems);
     syncProfile();
 
@@ -869,42 +870,28 @@ export const UI = (() => {
     syncHUD();
   }
 
-  function renderLeaderboard() {
-    const d = Storage.get();
-    const playerScore = 1100 + d.wins * 180 + (d.challengeBest || 0);
-    const entries = [
-      { name: "Mateo R.", score: 3420, isMe: false },
-      { name: "Sofía L.", score: 2890, isMe: false },
-      { name: "Jugador 1 (Tú)", score: playerScore, isMe: true },
-      { name: "Carlos M.", score: 1480, isMe: false },
-      { name: "Lucía V.", score: 1120, isMe: false }
-    ].sort((a, b) => b.score - a.score);
-
-    document.getElementById("leaderboard-list").innerHTML = entries.map((e, idx) => `
-      <div class="club-row ${e.isMe ? "highlight" : ""}">
-        <span><strong>${idx + 1}. ${e.name}</strong></span>
-        <span class="tabular" style="color:${e.isMe ? 'var(--accent-gold-hover)' : 'var(--text-secondary)'}; font-weight:800;">${formatSpaced(e.score)} pts</span>
-      </div>
-    `).join("");
+  function renderHistory() {
+    const list = document.getElementById("leaderboard-list");
+    const names = { ai: "Duelo IA", local2p: "Dos jugadores", challenge: "Reto" };
+    list.replaceChildren();
+    for (const h of Storage.get().history) {
+      const row = document.createElement("div");
+      row.className = "club-row";
+      const outcome = h.mode === "local2p" ? "Gana J" + h.winner :
+        h.mode === "challenge" ? h.score + " pts" : h.winner === 1 ? "Victoria" : "Derrota";
+      row.textContent = names[h.mode] + " · " + outcome + " · " + formatHMS(h.seconds);
+      list.append(row);
+    }
+    if (!list.childElementCount) list.textContent = "Termina una partida para registrar tu primer resultado.";
   }
 
   function startMenuTimers() {
-    const lbBase = 56 * 3600 + 21 * 60 + 6;
-    const evBase = 12 * 3600 + 21 * 60 + 5;
-    const startAt = Date.now();
-    const update = () => {
-      const elapsed = Math.floor((Date.now() - startAt) / 1000);
-      const lbEl = document.getElementById("leaderboard-timer");
-      const evEl = document.getElementById("event-timer");
-      const evModalEl = document.getElementById("event-modal-timer");
-      if (lbEl) lbEl.textContent = formatHMS(Math.max(60, lbBase - elapsed));
-      const evText = formatHMS(Math.max(60, evBase - elapsed));
-      if (evEl) evEl.textContent = evText;
-      if (evModalEl) evModalEl.textContent = evText;
-      if (GameEngine.state.screen === "MENU") renderChests();
-    };
-    update();
-    setInterval(update, 1000);
+    setInterval(() => {
+      if (document.hidden || GameEngine.state.screen !== "MENU") return;
+      const chests = Storage.get().chests;
+      if (chests.some(c => c.status === "unlocking")) renderChests();
+      if (Storage.canClaimDaily() !== document.getElementById("btn-daily-gift").classList.contains("gift-ready")) syncProfile();
+    }, 1000);
   }
 
   function setupCarouselDrag() {
@@ -1110,7 +1097,7 @@ export const UI = (() => {
 
     document.getElementById("btn-top-leaderboard").addEventListener("click", () => {
       AudioEngine.playUiTick(700);
-      renderLeaderboard();
+      renderHistory();
       document.getElementById("leaderboard-modal").classList.remove("hidden");
     });
     document.getElementById("btn-close-leaderboard").addEventListener("click", () => {
@@ -1153,28 +1140,29 @@ export const UI = (() => {
       document.getElementById("mail-modal").classList.add("hidden");
     });
 
-    document.getElementById("btn-season-pass").addEventListener("click", () => {
-      AudioEngine.playUiTick(720);
+    const milestones = [[40,100,2],[220,200,5]];
+    function refreshPass() {
       const d = Storage.get();
-      const claimBtn = document.getElementById("btn-claim-season");
-      const canClaim = (d.seasonXp || 0) >= 40 && (d.seasonTierClaimed || 0) < 1;
-      claimBtn.disabled = !canClaim;
-      claimBtn.style.opacity = canClaim ? "1" : "0.5";
-      claimBtn.textContent = (d.seasonTierClaimed || 0) >= 1 ? "Reclamado" : "Reclamar";
+      const next = milestones[d.seasonTierClaimed];
+      const btn = document.getElementById("btn-claim-season");
+      btn.disabled = !next || d.seasonXp < next[0];
+      btn.textContent = next ? "Reclamar" : "Completado";
+      document.getElementById("milestone").textContent = next
+        ? next[0]+" XP · "+next[1]+" monedas y "+next[2]+" billetes" : "Todos los hitos cobrados";
+    }
+    document.getElementById("btn-season-pass").addEventListener("click", () => {
+      refreshPass();
       document.getElementById("season-modal").classList.remove("hidden");
     });
     document.getElementById("btn-claim-season").addEventListener("click", () => {
       const d = Storage.get();
-      if ((d.seasonXp || 0) >= 40 && (d.seasonTierClaimed || 0) < 1) {
-        d.seasonTierClaimed = 1;
-        Storage.addReward(100, 0, false, 0, 2);
-        AudioEngine.playChestOpen();
-        syncProfile();
-        const claimBtn = document.getElementById("btn-claim-season");
-        claimBtn.disabled = true;
-        claimBtn.style.opacity = "0.5";
-        claimBtn.textContent = "Reclamado";
-      }
+      const next = milestones[d.seasonTierClaimed];
+      if (!next || d.seasonXp < next[0]) return;
+      d.seasonTierClaimed++;
+      Storage.addReward(next[1],0,false,0,next[2]);
+      AudioEngine.playChestOpen();
+      syncProfile();
+      refreshPass();
     });
     document.getElementById("btn-close-season").addEventListener("click", () => {
       document.getElementById("season-modal").classList.add("hidden");

@@ -62,3 +62,4 @@
   .equipment { padding:7px; }
   .equipment figcaption { font-size:12px; }
 }
+#save-warning { position:fixed; bottom:0; z-index:9999; background:#442209; color:white; padding:6px; pointer-events:none; }
