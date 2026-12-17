@@ -1,3 +1,4 @@
+import { reducedMotion } from "../rendering/quality.js";
 import { stages, cupResult } from "../game/cup.js";
 import { createAcademy } from "./academy.js";
 import { setupDialogs } from "./dialogs.js";
@@ -83,7 +84,7 @@ export const UI = (() => {
     document.getElementById("season-fill").style.width = `${Math.round((sXp / 220) * 100)}%`;
     document.getElementById("season-tier").textContent = String(Number(sXp>=40)+Number(sXp>=220));
     const smXp = document.getElementById("season-modal-xp");
-    if (smXp) smXp.textContent = `${d.seasonXp || 0} / 220 XP`;
+    if (smXp) smXp.textContent = `${sXp} / 220 XP`;
 
     document.getElementById("leaderboard-timer").textContent = d.played + " duelos IA · " + d.wins + " victorias";
     document.getElementById("results").textContent = d.played
@@ -344,6 +345,7 @@ export const UI = (() => {
     el.innerHTML = html;
   }
 
+  let rackKey = "";
   function syncHUD() {
     const st = GameEngine.state;
     academy.update(st);
@@ -369,8 +371,13 @@ export const UI = (() => {
     document.getElementById("group-p1").textContent = grpText(st.players[1].group, 1);
     document.getElementById("group-p2").textContent = grpText(st.players[2].group, 2);
 
-    renderBallRack("rack-p1", 1);
-    renderBallRack("rack-p2", 2);
+    const pocketed = st.balls.reduce((mask,b)=>b.pocketed ? mask | (1 << b.id) : mask,0);
+    const key = [st.mode,st.players[1].group,st.players[2].group,st.challengeShotsLeft,pocketed].join("/");
+    if (rackKey !== key) {
+      rackKey = key;
+      renderBallRack("rack-p1", 1);
+      renderBallRack("rack-p2", 2);
+    }
 
     const timerEl = document.getElementById("turn-timer");
     const ringEl = document.getElementById("timer-ring-fg");
@@ -420,7 +427,7 @@ export const UI = (() => {
 
     const toast = document.getElementById("banner-toast");
     if (st.bannerTimer > 0 && st.bannerMessage) {
-      toast.textContent = st.bannerMessage;
+      if (toast.textContent !== st.bannerMessage) toast.textContent = st.bannerMessage;
       toast.className = `banner-toast visible ${st.bannerType === "foul" ? "foul" : ""}`;
     } else {
       toast.className = "banner-toast";
@@ -439,7 +446,7 @@ export const UI = (() => {
     const can = Storage.canClaimDaily();
     document.getElementById("daily-desc").textContent = can
       ? "Reclama tu bonificación diaria del club para ampliar tu colección."
-      : "Ya reclamaste el premio de hoy. Vuelve mañana para recibir más monedas y gemas.";
+      : "Ya reclamaste el premio de hoy. Disponible cada 24 horas desde el último cobro.";
     const claimBtn = document.getElementById("btn-claim-daily");
     claimBtn.disabled = !can;
     claimBtn.style.opacity = can ? "1" : "0.5";
@@ -449,6 +456,7 @@ export const UI = (() => {
 
   function animateCounter(el, target, suffix = "") {
     const start = performance.now();
+    if (reducedMotion()) { el.textContent = target + suffix; return; }
     const dur = 680;
     function step(now) {
       const t = Math.min(1, (now - start) / dur);
@@ -589,7 +597,7 @@ export const UI = (() => {
     hideEl.classList.add("view-hidden");
     viewTimer = setTimeout(() => {
       if (hideEl.classList.contains("view-hidden")) hideEl.classList.add("hidden");
-    }, 300);
+    }, reducedMotion() ? 0 : 300);
     showEl.classList.remove("hidden");
     requestAnimationFrame(() => showEl.classList.remove("view-hidden"));
   }
@@ -625,7 +633,7 @@ export const UI = (() => {
         Renderer.resize();
         syncAll();
       });
-    }, 250);
+    }, reducedMotion() ? 0 : 250);
   }
 
   function returnToMenu() {

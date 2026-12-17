@@ -1,5 +1,5 @@
 import { CONFIG, BALL_COLORS } from "../config.js";
-import { Storage } from "../storage/profile.js";
+import { getPreset as preset } from "./quality.js";
 
 export const VFX = (() => {
   const particles = [];
@@ -25,9 +25,7 @@ export const VFX = (() => {
     });
   }
 
-  function preset() {
-    return CONFIG.graphics.presets[Storage.get().quality] || CONFIG.graphics.presets.high;
-  }
+
 
   function spawnParticle(x, y, vx, vy, color, size, life, drag = 0.92) {
     const pr = preset();
@@ -137,7 +135,9 @@ export const VFX = (() => {
   }
 
   function resetTableMarks() {
-    chalkMarks.length = 0;
+    particles.length = shockwaves.length = chalkMarks.length = 0;
+    cushionPulse.fill(0);
+    cueBlurTimer = 0;
     trails.clear();
   }
 

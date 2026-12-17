@@ -1,3 +1,4 @@
+import { reducedMotion } from "./quality.js";
 
 export const Confetti = (() => {
   const canvas = document.getElementById("confetti-canvas");
@@ -6,6 +7,7 @@ export const Confetti = (() => {
   let active = false;
 
   function start() {
+    if (reducedMotion()) return;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     pieces = [];
@@ -26,7 +28,7 @@ export const Confetti = (() => {
     active = true;
   }
 
-  function stop() { active = false; pieces = []; }
+  function stop() { active = false; pieces = []; ctx.clearRect(0,0,canvas.width,canvas.height); }
 
   function tick() {
     if (!active) return;

@@ -1,3 +1,4 @@
+import { getPreset } from "./quality.js";
 import { tables } from "../catalog.js";
 import { CONFIG, BALL_COLORS } from "../config.js";
 import { Storage } from "../storage/profile.js";
@@ -38,9 +39,7 @@ export const Renderer = (() => {
     return CONFIG.shop.cues.find(c => c.id === id) || CONFIG.shop.cues[0];
   }
 
-  function getPreset() {
-    return CONFIG.graphics.presets[Storage.get().quality] || CONFIG.graphics.presets.high;
-  }
+
 
   function invalidateCache() {
     cacheKey = "";
@@ -436,9 +435,15 @@ export const Renderer = (() => {
       h = maxH;
       w = h * aspect;
     }
-    const dpr = Math.min(getPreset().dprCap, window.devicePixelRatio || 1);
+    const pr = getPreset();
+    const dpr = Math.min(pr.dprCap, window.devicePixelRatio || 1);
+    canvas.style.filter = pr.postFx
+      ? `contrast(${CONFIG.graphics.contrastBoost}) saturate(${CONFIG.graphics.saturationBoost})`
+      : "none";
+
     canvas.style.width = `${Math.floor(w)}px`;
     canvas.style.height = `${Math.floor(h)}px`;
+    if (canvas.width === Math.floor(w*dpr) && canvas.height === Math.floor(h*dpr)) return;
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
   }
@@ -895,12 +900,11 @@ export const Renderer = (() => {
       }
     }
 
-    canvas.style.filter = pr.postFx
-      ? `contrast(${CONFIG.graphics.contrastBoost}) saturate(${CONFIG.graphics.saturationBoost})`
-      : "none";
   }
 
   function render() {
+    // When paused keep the final frame unless size, quality or equipment changed.
+    if (GameEngine.state.paused && cacheKey && roomBgKey && canvas.width === roomBgCanvas.width && canvas.height === roomBgCanvas.height) return;
     const felt = getActiveFelt();
     const wood = getActiveWood();
     const pr = getPreset();
@@ -928,7 +932,7 @@ export const Renderer = (() => {
     if (balls[0]) drawBall(balls[0], balls, pr);
 
     drawAimingAndCue(pr);
-    drawVFXAndAtmosphere();
+    if (pr.particles) drawVFXAndAtmosphere();
 
     ctx.restore();
 
