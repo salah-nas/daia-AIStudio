@@ -110,9 +110,10 @@ export const Renderer = (() => {
   }
 
   function paintTable(felt,wood,skin,scale) {
+    const small = scale < .5;
     const tint = skin?.tint ?? "#f0d080";
     const tableCacheCanvas = document.createElement("canvas");
-    tableCacheCanvas.width = Math.round(logicalW * scale);
+    tableCacheCanvas.width = Math.round((small ? tableW : logicalW) * scale);
     tableCacheCanvas.height = Math.round(logicalH * scale);
     const tctx = tableCacheCanvas.getContext("2d");
     tctx.scale(scale, scale);
@@ -136,8 +137,9 @@ export const Renderer = (() => {
     tctx.clip();
     tctx.strokeStyle = wood.grain;
     tctx.lineWidth = 1.4;
-    for (let i = 0; i < 90; i++) {
-      const yBase = (i / 90) * logicalH;
+    const grainCount = small ? 16 : 90;
+    for (let i = 0; i < grainCount; i++) {
+      const yBase = (i / grainCount) * logicalH;
       tctx.beginPath();
       tctx.moveTo(0, yBase);
       tctx.bezierCurveTo(
@@ -147,7 +149,7 @@ export const Renderer = (() => {
       );
       tctx.stroke();
     }
-    if (wood.id === "carbon_blue") carbon(tctx, tableW,logicalH);
+    if (!small && wood.id === "carbon_blue") carbon(tctx, tableW,logicalH);
     const varnishGrad = tctx.createLinearGradient(0, 0, 0, logicalH);
     varnishGrad.addColorStop(0, "rgba(255, 255, 255, 0.14)");
     varnishGrad.addColorStop(0.08, "rgba(255, 255, 255, 0.02)");
@@ -223,27 +225,30 @@ export const Renderer = (() => {
       drawDiamondMark(tableW - M * 0.46, dy);
     }
 
-    BlueFire.inlays(tctx, tableW, logicalH, M, wood, tint);
-    decorateRail(tctx,tableW,logicalH,skin);
+    if (!small) BlueFire.inlays(tctx, tableW, logicalH, M, wood, tint);
+    decorateRail(tctx,tableW,logicalH,skin,small);
 
     // 4. Tapete de fieltro procedural + iluminación cenital + viñeta
     tctx.save();
     tctx.translate(M, M);
 
-    const pCan = document.createElement("canvas");
-    pCan.width = 128;
-    pCan.height = 128;
-    const pctx = pCan.getContext("2d");
-    pctx.fillStyle = felt.mid;
-    pctx.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 1100; i++) {
-      const fx = Math.random() * 128;
-      const fy = Math.random() * 128;
-      pctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.032)" : "rgba(0,0,0,0.055)";
-      pctx.fillRect(fx, fy, 1.4, 1.4);
+    if (small) tctx.fillStyle = felt.mid;
+    else {
+      const pCan = document.createElement("canvas");
+      pCan.width = 128;
+      pCan.height = 128;
+      const pctx = pCan.getContext("2d");
+      pctx.fillStyle = felt.mid;
+      pctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 1100; i++) {
+        const fx = Math.random() * 128;
+        const fy = Math.random() * 128;
+        pctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.032)" : "rgba(0,0,0,0.055)";
+        pctx.fillRect(fx, fy, 1.4, 1.4);
+      }
+      const pat = tctx.createPattern(pCan, "repeat");
+      tctx.fillStyle = pat || felt.mid;
     }
-    const pat = tctx.createPattern(pCan, "repeat");
-    tctx.fillStyle = pat || felt.mid;
     tctx.fillRect(-16, -16, T.width + 32, T.height + 32);
 
     BlueFire.lightCloth(tctx, T.width, T.height, felt);
@@ -283,7 +288,7 @@ export const Renderer = (() => {
 
     tctx.save();
     tctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-    tctx.shadowBlur = 10;
+    tctx.shadowBlur = small ? 0 : 10;
     for (const c of cushionPolys) {
       tctx.shadowOffsetX = c.dir[0] * 4;
       tctx.shadowOffsetY = c.dir[1] * 4;
@@ -353,6 +358,8 @@ export const Renderer = (() => {
       tctx.stroke();
     }
     tctx.restore();
+
+    if (small) return tableCacheCanvas;
 
     // 7. BANDEJA LATERAL EXTERNA DE RETORNO DE BOLAS (TUBO ÚNICO CONTINUO REALISTA)
     const { trayX, trayY, trayW, trayH, centerX, track } = SideRail;

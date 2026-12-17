@@ -64,14 +64,14 @@ const motifs = {
   wing:'M-40 -9 L-10 -5 0 8 10 -5 40 -9 26 -2 14 -1 30 1 17 6 0 9 -17 6 -30 1 -14 -1 -26 -2 Z'
 };
 
-export function decorateRail(ctx,w,h,skin) {
+export function decorateRail(ctx,w,h,skin,small) {
   if (!skin) return;
   const path = new Path2D(motifs[skin.motif]);
   ctx.save();
   ctx.strokeStyle = skin.tint;
   ctx.lineWidth = 1.65;
   ctx.shadowColor = skin.tint;
-  ctx.shadowBlur = 5;
+  ctx.shadowBlur = small ? 0 : 5;
   for (const length of [w,h,w,h]) {
     const divisions = length === w ? 8 : 4;
     for (let i=0;i<divisions;i++) {

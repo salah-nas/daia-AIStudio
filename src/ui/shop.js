@@ -20,6 +20,39 @@ export function createShop(syncProfile) {
   const action = byId('table-equip');
   let section, candidate, inspected;
   const thumbnails = new Map();
+  // Defer artwork below the fold and spread first-time rasterization over frames.
+  const pending = new Set();
+  let frame = 0;
+  function paintCard() {
+    frame = 0;
+    const canvas = pending.values().next().value;
+    if (!canvas) return;
+    pending.delete(canvas);
+    if (canvas.isConnected && canvas.clientWidth) {
+      const id = canvas.dataset.art;
+      if (canvas.dataset.kind === "cue") {
+        CueArsenalRenderer.renderShowcase(canvas,id);
+      } else {
+        const image = Renderer.design(tables.find(t=>t.id===id),.25);
+        thumbnails.set(id,image);
+        canvas.replaceWith(image);
+      }
+      visible.unobserve(canvas);
+    }
+    if (pending.size) frame=requestAnimationFrame(paintCard);
+  }
+  const visible = new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries) {
+      if (isIntersecting) pending.add(target);
+      else pending.delete(target);
+    }
+    if (!frame && pending.size) frame=requestAnimationFrame(paintCard);
+  }, {root:panel,rootMargin:"80px"});
+  function defer(canvas,kind,id) {
+    canvas.dataset.kind = kind;
+    canvas.dataset.art = id;
+    visible.observe(canvas);
+  }
 
   function refresh() {
     Storage.save();
@@ -75,11 +108,13 @@ export function createShop(syncProfile) {
       card.style.setProperty('--trim',t.tint);
       card.innerHTML = `<span class="table-skin-name">${t.name}</span>
         <span class="table-skin-meta">${t.tier} · ${eq?'En uso':has?'En propiedad':t.price+' monedas'}</span>`;
+      const thumbnail = thumbnails.get(t.id) || document.createElement('canvas');
       if (!thumbnails.has(t.id)) {
-        const cv = Renderer.design(t,.25);
-        thumbnails.set(t.id,cv);
+        thumbnail.width=280;
+        thumbnail.height=155;
+        defer(thumbnail,"table",t.id);
       }
-      card.prepend(thumbnails.get(t.id));
+      card.prepend(thumbnail);
       card.onclick=()=>{
         if (has) choose('table',t);
         else showTable(t);
@@ -141,11 +176,13 @@ export function createShop(syncProfile) {
       btn.onclick=()=>choose('cue',cue);
       card.querySelector('[data-inspect-cue]').onclick=()=>inspect(cue);
       sticks.append(card);
-      CueArsenalRenderer.renderShowcase(card.querySelector('canvas'),cue.id);
+      defer(card.querySelector('canvas'),'cue',cue.id);
     }
   }
 
   function render() {
+    visible.disconnect();
+    pending.clear();
     byId('shop-coins').textContent=d.coins;
     byId('shop-gems').textContent=d.gems;
     shop.querySelectorAll('[data-section]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.section===section)));

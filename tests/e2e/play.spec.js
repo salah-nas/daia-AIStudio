@@ -34,6 +34,8 @@ async function point(page,selector,x,y,method='click') {
 test('Mesas, vista previa, cancelar, comprar, filtrar, equipar y recargar',async({page})=>{
   await page.click('#btn-top-shop');
   await expect(page.locator('[data-table-preset]')).toHaveCount(16);
+  await expect.poll(()=>page.locator('[data-table-preset=bluefire] canvas').evaluate(el=>
+    el.getContext('2d').getImageData(140,75,1,1).data[3])).toBe(255);
   await page.click('[data-table-preset=royal]');
   await expect(page.locator('#preview-label')).toHaveText('VISTA PREVIA');
   await page.click('#table-equip');
@@ -60,6 +62,8 @@ test('Mesas, vista previa, cancelar, comprar, filtrar, equipar y recargar',async
 test('Expositor y compra de taco, equipo en mesa y pausa',async({page})=>{
   await page.click('#btn-top-cues');
   await expect(page.locator('[data-cue]')).toHaveCount(9);
+  await expect.poll(()=>page.locator('[data-inspect-cue=maple] canvas').evaluate(el=>
+    el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0);
   await page.click('[data-inspect-cue=maple]');
   await page.click('#btn-inspect-next');
   await expect(page.locator('#inspect-cue-title')).toHaveText('Glacier');
@@ -156,7 +160,7 @@ test('Mesa cenital completa, efecto, potencia y controles en seis resoluciones',
 });
 
 test.describe('Táctil',()=>{
-  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:2,reducedMotion:'reduce'});
+  test.use({isMobile:process.env.PW_BROWSER!=="firefox",hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:2,reducedMotion:'reduce'});
   test('Girar, colocar, variar efecto y tirar en móvil',async({page})=>{
     await page.tap('[data-diff=easy]');
     await page.tap('.hero-cta-badge');

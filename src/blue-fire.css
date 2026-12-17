@@ -236,3 +236,9 @@ body.capture-mode #game-screen .banner-toast { display:none; }
 #next-lesson { color:#291404; background:#ffc756; }
 #academy:not([hidden]) + #banner-toast, body.capture-mode #academy:not([hidden]) { display:none; }
 .lesson-summary { font-size:12px; color:#bcd3ec; margin-top:4px; }
+/* Avoid compositing a second full-screen blur over the animated lounge. */
+.modal-backdrop {
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  background:radial-gradient(ellipse,#061e38d9,#010510e8);
+}
+.view-layer[inert] *, .view-layer[inert] *::before, .view-layer[inert] *::after { animation-play-state:paused !important; }
