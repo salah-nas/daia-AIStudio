@@ -1,3 +1,4 @@
+import { setupDialogs } from "./dialogs.js";
 import { CONFIG, BALL_COLORS } from "../config.js";
 import { AudioEngine } from "../audio/sound.js";
 import { Storage } from "../storage/profile.js";
@@ -704,6 +705,7 @@ export const UI = (() => {
   }
 
   function init() {
+    setupDialogs();
     AudioEngine.setMuted(Storage.get().muted);
     document.querySelectorAll("[data-setting]").forEach(input => {
       const field = input.dataset.setting;

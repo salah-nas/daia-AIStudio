@@ -225,3 +225,5 @@ body.capture-mode #game-screen .banner-toast { display:none; }
   #shop-modal .modal-title { font-size:24px; }
   #shop-modal .modal-actions { padding:5px; }
 }
+.modal-backdrop[inert] { visibility:hidden; pointer-events:none; }
+.modal-backdrop:focus { outline:none; }
