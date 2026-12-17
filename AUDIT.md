@@ -18,3 +18,12 @@ Se revisaron archivos versionados, configuración, dependencias, recursos y ruta
 ## Línea de base
 
 npm run lint y npm run build correctos. npm audit informó 0 avisos para el lock inicial. Búsqueda de patrones habituales de claves sin coincidencias, sin garantía de ausencia. Sin suite propia. En Chromium Linux sin interfaz, producción local, 1280×720, ventana de 2,5 s tras 1,6 s de espera, el navegador ejecutó 36,7 callbacks rAF/s en menú y 60,4 en práctica en reposo. Dist ocupaba 11 MiB. No caracteriza GPU física ni tiros. Sonidos Web Audio, cuatro niveles gráficos, paso fijo, práctica, duelo IA, dos jugadores y reto existentes. Conectividad competitiva inexistente. Seguimiento en PROGRESS.md.
+
+## Comprobación tras los cambios
+
+- Se eliminó el código de red inactivo. Los cálculos de tiro no aceptan impulsos desde la red. El experimento aislado no se importa desde el cliente.
+- El nuevo perfil valida tipos, rangos, listas y adquisiciones. Las etiquetas que admiten datos de partida se escriben como texto o se construyen con números, catálogos y valores enumerados. El HTML de los cofres solo admite nombres y clases conocidos. Permanecen plantillas con innerHTML para SVG y datos internos. No interpolar texto externo en ellas.
+- npm audit indicó cero problemas conocidos con el nuevo lock. La búsqueda de patrones comunes de claves privadas y tokens en archivos versionados no detectó coincidencias. No cubre todas las credenciales posibles ni una inspección histórica completa. No se requiere Gemini ni una clave de servicio en el navegador.
+- No existen sesiones de usuario ni backend en producción. La caché sin conexión verifica hashes de los recursos de su propia compilación. Las cabeceras restrictivas están preparadas para Netlify y pendientes de comprobación en un dominio real.
+- Las pruebas revelaron una tienda oculta tras la pausa, un cálculo de rebote de IA que ignoraba la pérdida normal y bloqueos al dibujar todas las miniaturas en WebKit. Se corrigieron y se añadieron pruebas de regresión. El cambio de orientación se comprueba después de que el lienzo adopte sus nuevas dimensiones.
+- Persisten riesgos de edición de datos por el propio usuario, cambios de reloj y sobrescritura entre pestañas. El juego es local. Antes de publicar, revisar licencias heredadas, disponibilidad de la marca, privacidad, seguridad del alojamiento y rendimiento real. Ver TESTING.md y DEPLOYMENT.md.

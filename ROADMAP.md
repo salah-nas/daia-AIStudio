@@ -1,6 +1,6 @@
 # Plan de desarrollo
 
-Invariante permanente en cada hito: cámara cenital fija de 90°, mesa y troneras completas, rotación del taco en torno a la blanca, guías, barra lateral, efecto, teclado, ratón y tacto. Sin zoom ni movimiento de cámara. Seguridad y estabilidad preceden a estética y expansión.
+Mantener en cada hito la cámara cenital fija de 90°, mesa y troneras completas, rotación del taco en torno a la blanca, guías, barra lateral, efecto, teclado, ratón y tacto. Sin zoom ni movimiento de cámara. Seguridad y estabilidad preceden a estética y expansión.
 
 |Fase / prioridad|Depende de|Criterio verificable|
 |---|---|---|
@@ -17,4 +17,21 @@ Invariante permanente en cada hito: cámara cenital fija de 90°, mesa y tronera
 |10 Global Release P1|1–9|Build estático reproducible, pruebas, licencias y revisión de seguridad|
 |11 Online P3|10|Servidor aislado autoritativo con reconexión y pruebas de abuso antes de integrar|
 
-Completado al inicio: diagnóstico. Pendientes: criterios 1–11. La secuencia prioriza 2, 1 y 5 para poder probar los cambios. Versiones objetivo 2.0 Foundation, 2.1 Blue Fire, 2.2 Real Physics, 2.3 Pro Arena, 2.4 Elite, 2.5 Global Release y 3.0 Online. Ninguna publicación autorizada.
+## Estado tras la implementación
+
+|Fase|Trabajo verificado|Siguiente criterio pendiente|
+|---|---|---|
+|0|Base 4605cef medida y documentada|Actualizar la referencia si cambia el motor|
+|1|Perfil, recompensas, navegación y datos locales validados|Sincronización de cambios entre pestañas|
+|2|Módulos ES y pruebas desacopladas de físicas|Aislar reglas del singleton UI y de los efectos|
+|3|Salón, identidad, tipografías, adaptación móvil|Pruebas de accesibilidad con usuarios y dispositivos|
+|4|16 marcos con motivos, tacos, bolas, luz y cachés|Medir picos en hardware móvil y ajustar calidad automática|
+|5|Casos de contacto, caída, efecto, faltas y 8|Calibración real, casos extremos y variantes reglamentarias|
+|6|Cuatro dificultades, tiros a banda y simulación en Experto|Medir tasas de acierto y mejorar estrategia defensiva|
+|7|Equipo, taller, compras y persistencia|Validar cambios de perfil simultáneos y migraciones futuras|
+|8|Guía, torneo local, reto, logros e historial|Recorrido de copa ganada en navegador y retos adicionales|
+|9|Mediciones, seis resoluciones y tres motores de navegador|Dispositivos físicos, lector de pantalla y memoria en sesiones largas|
+|10|Build estático, manifiesto, copia offline, configuración y documentación|Pruebas HTTPS en alojamiento aprobado y revisión de derechos. Sin publicar|
+|11|Plan y experimento de una intención aislada|Backend, sesiones, sincronización y validación de una partida completa. Sin servicios activos|
+
+Hitos orientativos sin publicar. 2.0 Foundation, 2.1 Blue Fire, 2.2 Real Physics, 2.3 Pro Arena, 2.4 Elite, 2.5 Global Release y 3.0 Online. La validación en teléfonos físicos y el cierre de la fase 10 preceden a cualquier salida pública. [Informe de trabajo](PROGRESS.md).
