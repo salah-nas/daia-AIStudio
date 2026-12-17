@@ -18,7 +18,7 @@ export const Renderer = (() => {
   const logicalW = tableW + CONFIG.sideRail.gap + CONFIG.sideRail.width + 12;
   const logicalH = T.height + T.railMargin * 2;
 
-  // Offscreen caches para mantener 60 FPS estables
+  // Capas estáticas por material y por tamaño de salida
   let tableCacheCanvas = null;
   let cacheKey = "";
   let roomBgCanvas = null;
@@ -39,27 +39,30 @@ export const Renderer = (() => {
     return CONFIG.shop.cues.find(c => c.id === id) || CONFIG.shop.cues[0];
   }
 
-
-
   function invalidateCache() {
     cacheKey = "";
     roomBgKey = "";
   }
 
-  // Pre-renderizado del suelo/ambiente de la sala de billar
-  function ensureRoomBackground(w, h, pr) {
-    const key = `${w}x${h}_${pr.roomBg}`;
+  // Scale the table once per layout change instead of resampling it on every tick.
+  function ensureScene(w, h, pr, table) {
+    const key = `${w}x${h}_${pr.roomBg}_${cacheKey}`;
     if (roomBgCanvas && roomBgKey === key) return roomBgCanvas;
     roomBgKey = key;
     roomBgCanvas = document.createElement("canvas");
     roomBgCanvas.width = w;
     roomBgCanvas.height = h;
-    const rctx = roomBgCanvas.getContext("2d");
+    const rctx = roomBgCanvas.getContext("2d",{alpha:false});
+    paintRoom(rctx, w, h, pr);
+    rctx.drawImage(table,0,0,w,h);
+    return roomBgCanvas;
+  }
 
+  function paintRoom(rctx,w,h,pr) {
     if (!pr.roomBg) {
       rctx.fillStyle = "#100a07";
       rctx.fillRect(0, 0, w, h);
-      return roomBgCanvas;
+      return;
     }
 
     // Parquet cálido oscuro con foco cenital
@@ -94,18 +97,17 @@ export const Renderer = (() => {
     vig.addColorStop(1, "rgba(0,0,0,0.72)");
     rctx.fillStyle = vig;
     rctx.fillRect(0, 0, w, h);
-
-    return roomBgCanvas;
   }
 
   // Pre-renderizado completo de mesa + bandeja lateral estática en Offscreen Canvas
   function ensureTableCache(felt, wood, pr) {
     const skin = tables.find(t=>t.id===Storage.get().equippedTable);
-    const key = `${skin?.id}_${felt.id}_${wood.id}_${Storage.get().quality}`;
+    const scale = Math.min(2,pr.dprCap,Math.max(1,window.devicePixelRatio || 1,Math.ceil(canvas.width/logicalW)));
+    const key = `${skin?.id}_${felt.id}_${wood.id}_${Storage.get().quality}_${scale}`;
     if (tableCacheCanvas && cacheKey === key) return tableCacheCanvas;
     cacheKey = key;
 
-    tableCacheCanvas = paintTable(felt,wood,skin,Math.min(2,pr.dprCap));
+    tableCacheCanvas = paintTable(felt,wood,skin,scale);
     return tableCacheCanvas;
   }
 
@@ -917,14 +919,12 @@ export const Renderer = (() => {
     const pr = getPreset();
 
 
-    const bg = ensureRoomBackground(canvas.width, canvas.height, pr);
+    const table = ensureTableCache(felt, wood, pr);
+    const bg = ensureScene(canvas.width, canvas.height, pr, table);
     ctx.drawImage(bg, 0, 0);
 
     ctx.save();
     ctx.scale(canvas.width / logicalW, canvas.height / logicalH);
-
-    const tableImg = ensureTableCache(felt, wood, pr);
-    ctx.drawImage(tableImg, 0, 0, logicalW, logicalH);
 
     // Bolas en bandeja lateral
     drawSideRail(pr);
