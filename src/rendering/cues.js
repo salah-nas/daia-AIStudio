@@ -797,6 +797,50 @@ export const CueArsenalRenderer = (() => {
     drawCustomTip(ctx, darkGold, "#fbbf24", "#09090b", "#fef3c7");
   }
 
+  function drawSport(ctx,id) {
+    const maple = id === "maple", ice = id === "glacier";
+    const accent = maple ? "#ffd288" : ice ? "#abfaff" : "#31ceff";
+    const base = maple ? "#673619" : ice ? "#204973" : "#111a2b";
+    const shaft = vGrad(ctx,CY-9,CY+10,[[0,base],[.35,maple ? "#fff3c6":ice ? "#fff":"#6286b3"],[.58,maple ? "#cc9052":base],[1,"#040717"]]);
+    drawPolygon(ctx,[[44,106],[972,94],[972,126],[44,114]],shaft,base);
+    ctx.save();
+    ctx.translate(0,CY);
+    ctx.globalCompositeOperation="source-atop";
+    ctx.fillStyle=base;
+    ctx.fillRect(493,-18,480,36);
+    ctx.strokeStyle=maple ? "#c2834e" : "#94a5bf";
+    ctx.globalAlpha=.42;
+    for(let x=650;x<865;x+=5){
+      ctx.beginPath();
+      ctx.moveTo(x,-15);
+      ctx.lineTo(x+10,15);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    for (const x of [57,492,501,634,642,875,886,954]) {
+      ctx.fillStyle=vGrad(ctx,-16,16,[[0,base],[.4,"#fff"],[.56,accent],[1,base]]);
+      ctx.fillRect(x,-16,5,32);
+    }
+    ctx.fillStyle="#5386c7";
+    ctx.fillRect(44,-5,9,10);
+    ctx.restore();
+    for (const x of [530,579,918]) {
+      const r=ice ? 24 : maple ? 6 : 14;
+      drawFacetedCrystal(ctx,[[x-22,CY],[x,CY-r],[x+22,CY],[x,CY+r]],"#fff",accent,base,accent);
+    }
+    if (id==="nova") {
+      ctx.strokeStyle=accent;
+      ctx.shadowColor=accent;
+      ctx.shadowBlur=6;
+      for(const tilt of [-.6,.6]){
+        ctx.beginPath();
+        ctx.ellipse(920,CY,39,12,tilt,0,Math.PI*2);
+        ctx.stroke();
+      }
+      ctx.shadowBlur=0;
+    }
+  }
+
   function buildSprite(cueId) {
     const scale = 2; // Alta resolución 2x para 60 FPS y nitidez AAA
     const c = document.createElement("canvas");
@@ -810,7 +854,8 @@ export const CueArsenalRenderer = (() => {
     else if (cueId === "archangel") drawArchangel(ctx);
     else if (cueId === "demon_king") drawDemonKing(ctx);
     else if (cueId === "cyber_phantom") drawCyberPhantom(ctx);
-    else drawDarkEmperor(ctx);
+    else if (cueId === "dark_emperor") drawDarkEmperor(ctx);
+    else drawSport(ctx,cueId);
 
     // Reflejo longitudinal sobre el barniz, recortado al contorno del taco.
     ctx.globalCompositeOperation = "source-atop";

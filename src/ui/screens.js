@@ -3,12 +3,12 @@ import { AudioEngine } from "../audio/sound.js";
 import { Storage } from "../storage/profile.js";
 import { Physics } from "../physics/world.js";
 import { GameEngine } from "../game/match.js";
-import { CueArsenalRenderer } from "../rendering/cues.js";
+import { createShop } from "./shop.js";
 import { Renderer } from "../rendering/table.js";
 import { Confetti } from "../rendering/confetti.js";
 
 export const UI = (() => {
-  let selectedDiff = "medium";
+  let selectedDiff = Storage.get().difficulty;
   let endModalShown = false;
   let captureHintTimeout = null;
 
@@ -187,7 +187,7 @@ export const UI = (() => {
     const baseCoins = c.tier === "Oro" ? 240 : (c.tier === "Plata" ? 160 : 110);
     const baseXp = c.tier === "Oro" ? 50 : 30;
     title.textContent = `Cofre ${c.tier} · ${c.city}`;
-    reward.textContent = `+${baseCoins} monedas · +${baseXp} XP · +2 billetes`;
+    reward.textContent = `+${baseCoins} monedas · +${baseXp} XP · +2 billetes · +1 gema`;
 
     if (c.status === "ready") {
       desc.textContent = "¡Este cofre ya está desbloqueado! Ábrelo ahora para recoger tu botín.";
@@ -211,7 +211,6 @@ export const UI = (() => {
     const grantAndCycle = () => {
       const baseCoins = c.tier === "Oro" ? 240 : (c.tier === "Plata" ? 160 : 110);
       const baseXp = c.tier === "Oro" ? 50 : 30;
-      Storage.addReward(baseCoins, baseXp, false, 1, 2);
       AudioEngine.playChestOpen();
       const tiers = ["Bronce", "Plata", "Oro"];
       d.chests[activeChestIdx] = {
@@ -222,7 +221,7 @@ export const UI = (() => {
         status: "locked",
         unlockEnd: 0
       };
-      Storage.save();
+      Storage.addReward(baseCoins, baseXp, false, 1, 2);
       document.getElementById("chests-modal").classList.add("hidden");
       syncProfile();
     };
@@ -421,258 +420,6 @@ export const UI = (() => {
     }
   }
 
-  let currentCueTab = "all";
-  let inspectedCueId = CONFIG.shop.cues[0].id;
-
-  function renderTableOptions() {
-    const d = Storage.get();
-    Renderer.previewEquipment();
-    const feltsEl = document.getElementById("shop-felts");
-    feltsEl.innerHTML = CONFIG.shop.felts.map(f => {
-      const eq = d.equippedFelt === f.id;
-      return `
-        <button type="button" class="shop-item ${eq ? "equipped" : ""}" data-felt="${f.id}">
-          <div class="swatch-bar" style="background: linear-gradient(90deg, ${f.light}, ${f.mid}, ${f.dark});"></div>
-          <div class="shop-row">
-            <span class="shop-name">${f.name}</span>
-            <span class="shop-status">${eq ? "Activo" : "Elegir"}</span>
-          </div>
-        </button>
-      `;
-    }).join("");
-
-    const woodsEl = document.getElementById("shop-woods");
-    woodsEl.innerHTML = CONFIG.shop.woods.map(w => {
-      const eq = d.equippedWood === w.id;
-      return `
-        <button type="button" class="shop-item ${eq ? "equipped" : ""}" data-wood="${w.id}">
-          <div class="swatch-bar" style="background: linear-gradient(90deg, ${w.light}, ${w.mid}, ${w.dark});"></div>
-          <div class="shop-row">
-            <span class="shop-name">${w.name}</span>
-            <span class="shop-status">${eq ? "Activo" : "Elegir"}</span>
-          </div>
-        </button>
-      `;
-    }).join("");
-
-    const tablePresets = {
-      bluefire: { felt: "bluefire", wood: "carbon_blue" },
-      emerald: { felt: "emerald", wood: "walnut" },
-      arctic: { felt: "arctic", wood: "brushed_silver" },
-      inferno: { felt: "crimson", wood: "midnight_chrome" },
-      violet: { felt: "violetstorm", wood: "carbon_blue" },
-      classic: { felt: "burgundy", wood: "oak" }
-    };
-    const tableSkinGrid = document.getElementById("table-skin-grid");
-    if (tableSkinGrid) {
-      tableSkinGrid.querySelectorAll("[data-table-preset]").forEach(btn => {
-        const preset = tablePresets[btn.dataset.tablePreset];
-        if (!preset) return;
-        const selected = d.equippedFelt === preset.felt && d.equippedWood === preset.wood;
-        btn.classList.toggle("active", selected);
-        btn.setAttribute("aria-pressed", String(selected));
-        btn.onclick = () => {
-          if (selected) return;
-          AudioEngine.playUiTick(760);
-          d.equippedFelt = preset.felt;
-          d.equippedWood = preset.wood;
-          Storage.save();
-          Renderer.invalidateCache();
-          renderTableOptions();
-          syncProfile();
-        };
-      });
-    }
-
-    feltsEl.querySelectorAll("[data-felt]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        AudioEngine.playUiTick(700);
-        d.equippedFelt = btn.dataset.felt;
-        Storage.save();
-        Renderer.invalidateCache();
-        renderTableOptions();
-      });
-    });
-
-    woodsEl.querySelectorAll("[data-wood]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        AudioEngine.playUiTick(640);
-        d.equippedWood = btn.dataset.wood;
-        Storage.save();
-        Renderer.invalidateCache();
-        renderTableOptions();
-      });
-    });
-
-  }
-
-  function renderShop() {
-    renderTableOptions();
-    const d = Storage.get();
-    document.getElementById("shop-coins").textContent = d.coins;
-    document.getElementById("shop-gems").textContent = d.gems;
-
-    // Tabs UI update
-    const tabsContainer = document.getElementById("cue-tabs-container");
-    if (tabsContainer) {
-      tabsContainer.querySelectorAll(".cue-tab").forEach(tabBtn => {
-        const tab = tabBtn.dataset.tab;
-        if (tab === currentCueTab) tabBtn.classList.add("active");
-        else tabBtn.classList.remove("active");
-        if (!tabsContainer.dataset.wired) {
-          tabBtn.addEventListener("click", () => {
-            AudioEngine.playUiTick(650);
-            currentCueTab = tab;
-            renderShop();
-          });
-        }
-      });
-      tabsContainer.dataset.wired = "true";
-    }
-
-    const cuesEl = document.getElementById("shop-cues");
-    const filteredCues = CONFIG.shop.cues.filter(c => {
-      const owned = d.unlockedCues.includes(c.id);
-      if (currentCueTab === "all") return true;
-      if (currentCueTab === "owned") return owned;
-      return c.category === currentCueTab;
-    });
-
-    cuesEl.innerHTML = filteredCues.map(c => {
-      const owned = d.unlockedCues.includes(c.id);
-      const eq = d.equippedCue === c.id;
-      const actionText = eq ? "Equipado" : (owned ? "Equipar" : `${c.price} Monedas`);
-      const isLegendary = /legendary/i.test(c.tier || "");
-
-      const renderStatPills = (val) => {
-        let s = "";
-        for (let i = 1; i <= 5; i++) {
-          s += `<div class="stat-pill ${i <= val ? "filled" : ""}"></div>`;
-        }
-        return s;
-      };
-
-      return `
-        <div class="cue-card ${eq ? "equipped" : ""}">
-          <div class="cue-card-head">
-            <div class="cue-title-row">
-              <div class="cue-name">${c.name}</div>
-              <span class="cue-rarity-badge ${isLegendary ? "" : "standard"}">${c.tier}</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="cue-frag-badge">${c.fragments}/${c.maxFragments}</span>
-              <button type="button" class="btn-primary" style="padding: 7px 16px; font-size:12px; background: ${eq ? "linear-gradient(180deg, #38bdf8, #0284c7)" : (owned ? "linear-gradient(180deg, #10b981, #059669)" : (d.coins >= c.price ? "linear-gradient(180deg, #f6d365, #d4a64a)" : "#334155"))}; color: ${!eq && !owned && d.coins >= c.price ? "#0b0f17" : "#f8fafc"}; border-color: ${eq ? "rgba(186,230,253,0.45)" : (owned ? "rgba(110,231,183,0.45)" : (d.coins >= c.price ? "rgba(254,240,138,0.45)" : "rgba(148,163,184,0.25)"))};" data-cue="${c.id}">
-                ${actionText}
-              </button>
-            </div>
-          </div>
-
-          <!-- Escenario 3D estudio oscuro neutro del taco legendario -->
-          <div class="cue-stage-wrap" data-inspect-cue="${c.id}" role="button" tabindex="0" title="Inspeccionar taco en vista panorámica 3D">
-            <canvas class="cue-stage-canvas" data-cue-canvas="${c.id}"></canvas>
-            <span class="cue-stage-hint">Vista 3D · Ampliar</span>
-          </div>
-
-          <!-- Stats breakdown -->
-          <div class="stat-row-grid">
-            <div class="stat-bar-group">
-              <span class="stat-label-mini">Force</span>
-              <div class="stat-pills">${renderStatPills(c.force)}</div>
-              <span class="stat-num-mini">${c.force}/5</span>
-            </div>
-            <div class="stat-bar-group">
-              <span class="stat-label-mini">Aim</span>
-              <div class="stat-pills">${renderStatPills(c.aim)}</div>
-              <span class="stat-num-mini">${c.aim}/5</span>
-            </div>
-            <div class="stat-bar-group">
-              <span class="stat-label-mini">Spin</span>
-              <div class="stat-pills">${renderStatPills(c.spin)}</div>
-              <span class="stat-num-mini">${c.spin}/5</span>
-            </div>
-            <div class="stat-bar-group">
-              <span class="stat-label-mini">Time</span>
-              <div class="stat-pills">${renderStatPills(c.time)}</div>
-              <span class="stat-num-mini">${c.time}/5</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    if (filteredCues.length === 0) {
-      cuesEl.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--text-secondary); font-size: 13px;">No hay tacos disponibles en esta categoría o aún no posees ninguno.</div>`;
-    } else {
-      requestAnimationFrame(() => {
-        cuesEl.querySelectorAll("[data-cue-canvas]").forEach(cv => {
-          CueArsenalRenderer.renderShowcase(cv, cv.dataset.cueCanvas);
-        });
-      });
-      cuesEl.querySelectorAll("[data-inspect-cue]").forEach(stage => {
-        const triggerInspect = () => {
-          AudioEngine.playUiTick(760);
-          openCueInspect(stage.dataset.inspectCue);
-        };
-        stage.addEventListener("click", triggerInspect);
-        stage.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            triggerInspect();
-          }
-        });
-      });
-    }
-
-    cuesEl.querySelectorAll("[data-cue]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const item = CONFIG.shop.cues.find(x => x.id === btn.dataset.cue);
-        if (!item) return;
-        AudioEngine.playUiTick(720);
-        if (d.unlockedCues.includes(item.id)) {
-          d.equippedCue = item.id;
-          Storage.save();
-        } else if (d.coins >= item.price) {
-          d.coins -= item.price;
-          d.unlockedCues.push(item.id);
-          d.equippedCue = item.id;
-          Storage.save();
-        }
-        renderShop();
-        syncProfile();
-      });
-    });
-
-
-
-  }
-
-  function openCueInspect(cueId) {
-    const cue = CONFIG.shop.cues.find(c => c.id === cueId) || CONFIG.shop.cues[0];
-    if (!cue) return;
-    inspectedCueId = cue.id;
-    const d = Storage.get();
-    const owned = d.unlockedCues.includes(cue.id);
-    const eq = d.equippedCue === cue.id;
-
-    document.getElementById("inspect-cue-title").textContent = cue.name;
-    document.getElementById("inspect-cue-tier").textContent = cue.tier;
-    document.getElementById("inspect-cue-lore").textContent = cue.lore || "";
-
-    const eqBtn = document.getElementById("btn-inspect-equip");
-    eqBtn.textContent = eq ? "Equipado ✓" : (owned ? "Equipar Taco" : `Desbloquear (${cue.price} Monedas)`);
-    eqBtn.style.background = eq
-      ? "linear-gradient(180deg, #38bdf8, #0284c7)"
-      : (owned ? "linear-gradient(180deg, #10b981, #059669)" : (d.coins >= cue.price ? "linear-gradient(180deg, #f6d365, #d4a64a)" : "#334155"));
-    eqBtn.style.color = (!eq && !owned && d.coins >= cue.price) ? "#0b0f17" : "#f8fafc";
-    eqBtn.disabled = !owned && d.coins < cue.price;
-
-    const modal = document.getElementById("cue-inspect-modal");
-    modal.classList.remove("hidden");
-    requestAnimationFrame(() => {
-      CueArsenalRenderer.renderShowcase(document.getElementById("cue-inspect-canvas"), cue.id);
-    });
-  }
-
   function showChoiceModal(title, desc, acceptLabel, rerackLabel) {
     document.getElementById("choice-title").textContent = title;
     document.getElementById("choice-desc").textContent = desc;
@@ -752,10 +499,10 @@ export const UI = (() => {
         gems = 1;
       }
     } else if (st.mode === "ai" && won) {
-      const mult = st.difficulty === "hard" ? 3 : (st.difficulty === "medium" ? 2 : 1.3);
+      const mult = {easy:1.3, medium:2, hard:3, expert:4}[st.difficulty];
       coins = Math.round(40 * mult);
       xp = Math.round(60 * mult);
-      gems = st.difficulty === "hard" ? 3 : 1;
+      gems = mult >= 3 ? mult : 1;
     } else if (st.mode === "local2p") {
       coins = 25;
       xp = 40;
@@ -889,7 +636,17 @@ export const UI = (() => {
     setInterval(() => {
       if (document.hidden || GameEngine.state.screen !== "MENU") return;
       const chests = Storage.get().chests;
-      if (chests.some(c => c.status === "unlocking")) renderChests();
+      const now = Date.now();
+      if (chests.some(c => c.status === "unlocking" && now >= c.unlockEnd)) {
+        syncProfile();
+        if (!document.getElementById("chests-modal").classList.contains("hidden")) openChestModal(activeChestIdx);
+      } else {
+        for (const c of chests) {
+          if (c.status !== "unlocking") continue;
+          const time = document.querySelector('[data-chest-idx="'+c.id+'"] .chest-time');
+          time.textContent = formatShortDuration(Math.ceil((c.unlockEnd-now)/1000));
+        }
+      }
       if (Storage.canClaimDaily() !== document.getElementById("btn-daily-gift").classList.contains("gift-ready")) syncProfile();
     }, 1000);
   }
@@ -972,12 +729,21 @@ export const UI = (() => {
       btn.addEventListener("mouseenter", () => AudioEngine.playUiTick(560));
     });
 
-    document.querySelectorAll("[data-diff]").forEach(btn => {
+    const difficultyButtons = document.querySelectorAll("[data-diff]");
+    const reflectDifficulty = () => difficultyButtons.forEach(btn => {
+      const active = selectedDiff === btn.dataset.diff;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    reflectDifficulty();
+    difficultyButtons.forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         AudioEngine.playUiTick(720);
         selectedDiff = btn.dataset.diff;
-        document.querySelectorAll("[data-diff]").forEach(b => b.classList.toggle("active", b === btn));
+        Storage.get().difficulty = selectedDiff;
+        Storage.save();
+        reflectDifficulty();
       });
     });
 
@@ -1006,14 +772,7 @@ export const UI = (() => {
     document.getElementById("btn-play-practice").addEventListener("click", () => startMode("practice"));
 
     // Modales de Tienda, Visor 3D y Opciones
-    const openShop = (event) => {
-      AudioEngine.playUiTick(700);
-      document.getElementById("shop-modal").classList.remove("hidden");
-      renderShop();
-      const panel = document.querySelector("#shop-modal .modal-card");
-      panel.scrollTop = event?.currentTarget?.id === "btn-top-cues"
-        ? document.getElementById("cue-tabs-container").offsetTop - 12 : 0;
-    };
+    const openShop = createShop(syncProfile);
     const openOptions = () => {
       AudioEngine.playUiTick(680);
       syncQualityButtons();
@@ -1029,46 +788,6 @@ export const UI = (() => {
     document.getElementById("btn-shop-to-options").addEventListener("click", () => {
       document.getElementById("shop-modal").classList.add("hidden");
       openOptions();
-    });
-
-    // Visor panorámico 3D del taco
-    document.getElementById("btn-close-inspect").addEventListener("click", () => {
-      document.getElementById("cue-inspect-modal").classList.add("hidden");
-    });
-    document.getElementById("cue-inspect-modal").addEventListener("click", (e) => {
-      if (e.target && e.target.id === "cue-inspect-modal") {
-        document.getElementById("cue-inspect-modal").classList.add("hidden");
-      }
-    });
-    document.getElementById("btn-inspect-prev").addEventListener("click", () => {
-      AudioEngine.playUiTick(660);
-      const list = CONFIG.shop.cues;
-      const idx = Math.max(0, list.findIndex(c => c.id === inspectedCueId));
-      openCueInspect(list[(idx - 1 + list.length) % list.length].id);
-    });
-    document.getElementById("btn-inspect-next").addEventListener("click", () => {
-      AudioEngine.playUiTick(660);
-      const list = CONFIG.shop.cues;
-      const idx = Math.max(0, list.findIndex(c => c.id === inspectedCueId));
-      openCueInspect(list[(idx + 1) % list.length].id);
-    });
-    document.getElementById("btn-inspect-equip").addEventListener("click", () => {
-      const d = Storage.get();
-      const item = CONFIG.shop.cues.find(x => x.id === inspectedCueId);
-      if (!item) return;
-      AudioEngine.playUiTick(760);
-      if (d.unlockedCues.includes(item.id)) {
-        d.equippedCue = item.id;
-        Storage.save();
-      } else if (d.coins >= item.price) {
-        d.coins -= item.price;
-        d.unlockedCues.push(item.id);
-        d.equippedCue = item.id;
-        Storage.save();
-      }
-      renderShop();
-      syncProfile();
-      openCueInspect(item.id);
     });
 
     document.getElementById("btn-top-options").addEventListener("click", openOptions);

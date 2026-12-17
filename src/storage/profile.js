@@ -1,3 +1,4 @@
+import { tables } from "../catalog.js";
 import { CONFIG } from "../config.js";
 
 export const Storage = (() => {
@@ -28,12 +29,14 @@ export const Storage = (() => {
     offerClaimed: false,
     chests: createDefaultChests(),
     muted: false,
-    quality: "high",
+    quality: "high", difficulty: "medium",
     equippedFelt: "bluefire",
     equippedWood: "carbon_blue",
     equippedCue: "dragon_inferno",
     unlockedFelts: ["emerald", "sapphire", "burgundy", "obsidian", "bluefire", "arctic", "violetstorm", "crimson"],
-    unlockedCues: ["dragon_inferno"]
+    unlockedCues: ["dragon_inferno","maple"],
+    equippedTable: "bluefire",
+    unlockedTables: tables.filter(t=>!t.price).map(t=>t.id)
   };
 
   const cities = ["Madrid", "Las Vegas", "Montecarlo", "Tokio", "París", "Roma"];
@@ -52,12 +55,16 @@ export const Storage = (() => {
     for (const key of ["master","music","sounds"]) d[key] = count(raw[key], d[key], 100);
     d.sensitivity = Math.max(10,count(raw.sensitivity,100,200));
     if (typeof raw.quality === "string" && Object.hasOwn(CONFIG.graphics.presets,raw.quality)) d.quality = raw.quality;
+    if (typeof raw.difficulty === "string" && Object.hasOwn(CONFIG.ai.difficulties,raw.difficulty)) d.difficulty = raw.difficulty;
     const valid = (items,id) => items.some(item => item.id === id);
     if (valid(CONFIG.shop.felts, raw.equippedFelt)) d.equippedFelt = raw.equippedFelt;
     if (valid(CONFIG.shop.woods, raw.equippedWood)) d.equippedWood = raw.equippedWood;
     const owned = Array.isArray(raw.unlockedCues) ? raw.unlockedCues : [];
-    d.unlockedCues = CONFIG.shop.cues.filter(c => c.id === defaults.equippedCue || owned.includes(c.id)).map(c => c.id);
+    d.unlockedCues = CONFIG.shop.cues.filter(c => defaults.unlockedCues.includes(c.id) || owned.includes(c.id)).map(c => c.id);
     if (d.unlockedCues.includes(raw.equippedCue)) d.equippedCue = raw.equippedCue;
+    d.unlockedTables = tables.filter(t=>!t.price || (Array.isArray(raw.unlockedTables) && raw.unlockedTables.includes(t.id))).map(t=>t.id);
+    const match = tables.find(t=>t.felt===d.equippedFelt && t.wood===d.equippedWood && d.unlockedTables.includes(t.id));
+    d.equippedTable = match && (raw.equippedTable === undefined || match.id === raw.equippedTable) ? match.id : null;
     for (const c of d.chests) {
       const entry = raw.chests?.[c.id];
       if (!entry || !["ready","locked","unlocking"].includes(entry.status)) continue;

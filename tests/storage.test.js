@@ -9,7 +9,7 @@ test('Perfil inicial sin resultados ficticios', ()=>{
 test('Migración preserva saldo, nivel y taco adquirido',()=>{
  const p=S.normalize({coins:450,gems:10,level:14,wins:25,equippedCue:'archangel',unlockedCues:['archangel','archangel','inexistente']});
  assert.equal(p.equippedCue,'archangel');
- assert.equal(p.unlockedCues.length,2);
+ assert.equal(p.unlockedCues.length,3);
  assert.deepEqual([p.coins,p.gems,p.level,p.legacyWins],[450,10,14,25]);
  assert.deepEqual(S.normalize(p),p);
 });

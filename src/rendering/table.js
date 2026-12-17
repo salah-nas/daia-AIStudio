@@ -1,3 +1,4 @@
+import { tables } from "../catalog.js";
 import { CONFIG, BALL_COLORS } from "../config.js";
 import { Storage } from "../storage/profile.js";
 import { VFX } from "./effects.js";
@@ -5,7 +6,7 @@ import { SideRail } from "./rail.js";
 import { Physics } from "../physics/world.js";
 import { GameEngine } from "../game/match.js";
 import { CueArsenalRenderer } from "./cues.js";
-import { BlueFire } from "./materials.js";
+import { BlueFire, decorateRail, carbon } from "./materials.js";
 
 export const Renderer = (() => {
   const canvas = document.getElementById("pool-canvas");
@@ -100,12 +101,18 @@ export const Renderer = (() => {
 
   // Pre-renderizado completo de mesa + bandeja lateral estática en Offscreen Canvas
   function ensureTableCache(felt, wood, pr) {
-    const key = `${felt.id}_${wood.id}_${Storage.get().quality}`;
+    const skin = tables.find(t=>t.id===Storage.get().equippedTable);
+    const key = `${skin?.id}_${felt.id}_${wood.id}_${Storage.get().quality}`;
     if (tableCacheCanvas && cacheKey === key) return tableCacheCanvas;
     cacheKey = key;
 
-    const scale = Math.min(2, pr.dprCap);
-    tableCacheCanvas = document.createElement("canvas");
+    tableCacheCanvas = paintTable(felt,wood,skin,Math.min(2,pr.dprCap));
+    return tableCacheCanvas;
+  }
+
+  function paintTable(felt,wood,skin,scale) {
+    const tint = skin?.tint ?? "#f0d080";
+    const tableCacheCanvas = document.createElement("canvas");
     tableCacheCanvas.width = Math.round(logicalW * scale);
     tableCacheCanvas.height = Math.round(logicalH * scale);
     const tctx = tableCacheCanvas.getContext("2d");
@@ -141,6 +148,7 @@ export const Renderer = (() => {
       );
       tctx.stroke();
     }
+    if (wood.id === "carbon_blue") carbon(tctx, tableW,logicalH);
     const varnishGrad = tctx.createLinearGradient(0, 0, 0, logicalH);
     varnishGrad.addColorStop(0, "rgba(255, 255, 255, 0.14)");
     varnishGrad.addColorStop(0.08, "rgba(255, 255, 255, 0.02)");
@@ -159,9 +167,10 @@ export const Renderer = (() => {
 
     // 2. Esquineras y placas de latón cepillado con remaches
     const brassGrad = tctx.createLinearGradient(0, 0, 90, 90);
-    brassGrad.addColorStop(0, "#f0d080");
-    brassGrad.addColorStop(0.45, "#c5983e");
-    brassGrad.addColorStop(1, "#7c5a1e");
+    brassGrad.addColorStop(0, tint);
+    brassGrad.addColorStop(0.35, "#fffbea");
+    brassGrad.addColorStop(0.65, tint);
+    brassGrad.addColorStop(1,wood.dark);
     tctx.fillStyle = brassGrad;
     const cornerSize = 48;
     tctx.beginPath();
@@ -215,7 +224,8 @@ export const Renderer = (() => {
       drawDiamondMark(tableW - M * 0.46, dy);
     }
 
-    BlueFire.inlays(tctx, tableW, logicalH, M, wood);
+    BlueFire.inlays(tctx, tableW, logicalH, M, wood, tint);
+    decorateRail(tctx,tableW,logicalH,skin);
 
     // 4. Tapete de fieltro procedural + iluminación cenital + viñeta
     tctx.save();
@@ -238,8 +248,12 @@ export const Renderer = (() => {
     tctx.fillRect(-16, -16, T.width + 32, T.height + 32);
 
     BlueFire.lightCloth(tctx, T.width, T.height, felt);
+    if (skin?.id === "galaxy") {
+      tctx.fillStyle="#a5daff50";
+      for(let i=1;i<200;i++) tctx.fillRect((i*i*371)%T.width,(i*133)%T.height,1.3,1.3);
+    }
     const clothLight = tctx.createRadialGradient(T.width * 0.5, T.height * 0.5, 40, T.width * 0.5, T.height * 0.5, T.width * 0.64);
-    clothLight.addColorStop(0, "rgba(255, 255, 255, 0.13)");
+    clothLight.addColorStop(0, "rgba(255, 255, 255, 0.06)");
     clothLight.addColorStop(0.5, "rgba(255, 255, 255, 0.02)");
     clothLight.addColorStop(1, "rgba(0, 0, 0, 0.34)");
     tctx.fillStyle = clothLight;
@@ -309,10 +323,10 @@ export const Renderer = (() => {
     // 6. Troneras con aro metálico/cuero y profundidad interior
     for (const pk of Physics.pockets) {
       const rim = tctx.createLinearGradient(pk.x, pk.y - pk.r, pk.x, pk.y + pk.r);
-      rim.addColorStop(0, "#ba955a");
-      rim.addColorStop(.28, "#372919");
+      rim.addColorStop(0, tint);
+      rim.addColorStop(.28, wood.dark);
       rim.addColorStop(.7, "#100d0b");
-      rim.addColorStop(1, "#695239");
+      rim.addColorStop(1, wood.light);
       tctx.fillStyle = rim;
       tctx.beginPath();
       tctx.arc(pk.x, pk.y, pk.r + 5.5, 0, Math.PI * 2);
@@ -929,11 +943,17 @@ export const Renderer = (() => {
     return { x: lx, y: ly };
   }
 
-  function previewEquipment() {
+  function design(skin,scale) {
+    const felt = CONFIG.shop.felts.find(f=>f.id===skin.felt);
+    const wood = CONFIG.shop.woods.find(w=>w.id===skin.wood);
+    return paintTable(felt,wood,skin,scale);
+  }
+
+  function previewEquipment(skin) {
     const felt = getActiveFelt();
     const wood = getActiveWood();
     const cue = getActiveCue();
-    const table = ensureTableCache(felt, wood, getPreset());
+    const table = skin ? design(skin,1) : ensureTableCache(felt, wood, getPreset());
     const view = document.getElementById("equipment-view");
     const pen = view.getContext("2d");
     pen.clearRect(0, 0, view.width, view.height);
@@ -945,10 +965,10 @@ export const Renderer = (() => {
     pen.rotate(-.27);
     CueArsenalRenderer.drawTableCue(pen, cue.id, 0, tableW * .72, true);
     pen.restore();
-    document.getElementById("active-cloth").textContent = felt.name;
-    document.getElementById("active-frame").textContent = wood.name;
+    document.getElementById("active-cloth").textContent = skin?.name ?? felt.name;
+    document.getElementById("active-frame").textContent = skin?.lore ?? wood.name;
     document.getElementById("active-stick").textContent = cue.name;
   }
 
-  return { previewEquipment, canvas, resize, render, drawBall, clientToTable, invalidateCache, getActiveFelt, getActiveWood };
+  return { design, previewEquipment, canvas, resize, render, drawBall, clientToTable, invalidateCache, getActiveFelt, getActiveWood };
 })();

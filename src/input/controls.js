@@ -229,6 +229,7 @@ export const Input = (() => {
     });
 
     window.addEventListener("keydown", (e) => {
+      if (document.querySelector("dialog[open]")) return;
       if (e.code === "ShiftLeft" || e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown") {
         keysHeld.add(e.code);
       }

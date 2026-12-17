@@ -193,3 +193,35 @@ body.capture-mode #game-screen .banner-toast { display:none; }
   #menu-screen .hero-mode-content { gap:85px; }
   #menu-screen .hero-mode-card { min-height:365px; }
 }
+[hidden] { display:none !important; }
+#shop-modal .modal-card, #purchase { background:linear-gradient(150deg,#102847,#050c1b 55%); border:1px solid #3379ae; }
+.shop-tabs { display:flex; gap:4px; padding:4px; background:#020b1a; border-radius:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.shop-tabs button, .shop-tabs label { font-size:13px; font-weight:700; padding:10px 18px; border-radius:7px; color:#bcd3ec; }
+.shop-tabs button[aria-pressed=true] { color:white; background:#1063a2; box-shadow:inset 0 0 0 1px #51c7ff; }
+.shop-tabs label { margin-left:auto; }
+.shop-tabs input { accent-color:#00aeff; vertical-align:middle; }
+.shop-help { font-size:12px; line-height:1.55; margin:9px auto; color:#aabed2; }
+#shop-modal .equipment { grid-template-columns:48% 1fr; }
+#table-equip { margin-top:4px; justify-self:start; }
+#shop-modal button:disabled,#cue-inspect-modal button:disabled { filter:grayscale(.45); cursor:default; opacity:.72; }
+.table-skin-card canvas { width:100%; display:block; margin-bottom:8px; }
+.table-skin-card.selected { border-color:var(--trim); }
+.table-skin-card .table-skin-meta { color:var(--trim); font-size:11px; }
+#shop-cues { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#shop-cues small { display:block; font-size:11px; color:#a8c9f4; }
+#shop-cues .btn-primary,#table-equip { font-size:13px; padding:8px 12px; }
+#shop-cues .cue-stage-wrap { width:100%; height:100px; }
+#shop-cues .cue-card-head { flex-wrap:wrap; gap:4px; }
+#purchase { color:white; margin:auto; padding:26px; border-radius:20px; max-width:min(420px,94vw); }
+#purchase::backdrop { background:#010715cb; }
+.modal-actions { flex-wrap:wrap; }
+@media (min-width:800px) { #table-skin-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:680px) {
+  #shop-cues { grid-template-columns:1fr; }
+  .shop-tabs button,.shop-tabs label { font-size:12px; padding:9px 5px; }
+  #shop-modal .equipment { grid-template-columns:44% 1fr; }
+  #shop-modal .equipment strong { font-size:14px; }
+  #shop-modal .modal-card { padding:12px; }
+  #shop-modal .modal-title { font-size:24px; }
+  #shop-modal .modal-actions { padding:5px; }
+}

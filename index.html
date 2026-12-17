@@ -487,11 +487,11 @@
        MODAL DE PERSONALIZACIÓN (TAPETES, MADERAS, TACOS)
        ====================================================================== -->
   <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
-    <div class="modal-card glass-panel" style="max-width: 780px;">
+    <div class="modal-card glass-panel" style="max-width: 880px;">
       <div class="shop-header-bar">
         <div>
           <div class="modal-kicker">Rack &amp; Roll · Personalización Pro</div>
-          <h2 id="shop-title" class="modal-title" style="margin-bottom:0;">Colección Pro · Tacos y Mesas</h2>
+          <h2 id="shop-title" class="modal-title" style="margin-bottom:0;">Arsenal del salón</h2>
         </div>
         <div class="shop-wallets">
           <div class="shop-wallet-pill tabular" title="Monedas">
@@ -509,61 +509,31 @@
           </div>
         </div>
       </div>
+      <nav class="shop-tabs" aria-label="Colección">
+        <button data-section="table">Mesas</button>
+        <button data-section="cue">Tacos</button>
+        <button data-section="custom">Taller</button>
+        <label><input id="owned-only" type="checkbox"> Inventario</label>
+      </nav>
+      <p class="shop-help">Diseños cosméticos · Misma potencia, efecto y física en todos los modelos.</p>
       <figure class="equipment">
-        <canvas id="equipment-view" width="800" height="440" aria-hidden="true"></canvas>
+        <canvas id="equipment-view" width="800" height="443" aria-hidden="true"></canvas>
         <figcaption aria-live="polite">
-          <small>EQUIPO ACTIVO</small>
+          <small id="preview-label">EQUIPO ACTIVO</small>
           <strong id="active-cloth"></strong>
           <span id="active-frame"></span>
           <span id="active-stick"></span>
+          <button class="btn-primary" id="table-equip">Equipar</button>
         </figcaption>
       </figure>
-      <div class="shop-section-label"><span>Diseños completos de mesa</span><span style="font-size:11px;color:var(--text-muted);font-family:var(--font-sans);text-transform:none;letter-spacing:0;">Misma física · Nuevo aspecto</span></div>
-      <div class="table-skin-grid" id="table-skin-grid">
-        <button type="button" class="table-skin-card" data-table-preset="bluefire">
-          <span class="table-skin-preview" style="--felt-a:#249cff;--felt-b:#06254f;--rail-a:#315b85;--rail-b:#071426;"></span>
-          <span class="table-skin-name">Blue Fire Arena</span><span class="table-skin-meta">Azul eléctrico · Carbono</span>
-        </button>
-        <button type="button" class="table-skin-card" data-table-preset="emerald">
-          <span class="table-skin-preview" style="--felt-a:#34d399;--felt-b:#064e3b;--rail-a:#e5b84b;--rail-b:#422411;"></span>
-          <span class="table-skin-name">Emerald Elite</span><span class="table-skin-meta">Esmeralda · Nogal</span>
-        </button>
-        <button type="button" class="table-skin-card" data-table-preset="arctic">
-          <span class="table-skin-preview" style="--felt-a:#67e8f9;--felt-b:#083344;--rail-a:#cbd5e1;--rail-b:#1e293b;"></span>
-          <span class="table-skin-name">Arctic Ice</span><span class="table-skin-meta">Hielo · Acero</span>
-        </button>
-        <button type="button" class="table-skin-card" data-table-preset="inferno">
-          <span class="table-skin-preview" style="--felt-a:#f87171;--felt-b:#450a0a;--rail-a:#52647b;--rail-b:#080d17;"></span>
-          <span class="table-skin-name">Blue Inferno</span><span class="table-skin-meta">Rojo oscuro · Cromo</span>
-        </button>
-        <button type="button" class="table-skin-card" data-table-preset="violet">
-          <span class="table-skin-preview" style="--felt-a:#a78bfa;--felt-b:#2e1065;--rail-a:#315b85;--rail-b:#071426;"></span>
-          <span class="table-skin-name">Violet Storm</span><span class="table-skin-meta">Violeta · Carbono</span>
-        </button>
-        <button type="button" class="table-skin-card" data-table-preset="classic">
-          <span class="table-skin-preview" style="--felt-a:#8e2739;--felt-b:#3e0b15;--rail-a:#8b5e34;--rail-b:#432811;"></span>
-          <span class="table-skin-name">Royal Classic</span><span class="table-skin-meta">Burdeos · Roble</span>
-        </button>
+      <div class="table-skin-grid" id="table-skin-grid"></div>
+      <div id="workshop">
+        <div class="shop-section-label">Tapetes</div>
+        <div class="shop-grid" id="shop-felts"></div>
+        <div class="shop-section-label">Marcos</div>
+        <div class="shop-grid-3" id="shop-woods"></div>
       </div>
-
-      <div class="shop-section-label"><span>Colección de mesas · Tapetes</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
-      <div class="shop-grid" id="shop-felts"></div>
-
-      <div class="shop-section-label"><span>Acabados del marco</span><span style="font-size:11px; color:var(--text-muted); font-family:var(--font-sans); text-transform:none; letter-spacing:0;">Cambio inmediato</span></div>
-      <div class="shop-grid-3" id="shop-woods"></div>
-
-      <div class="shop-section-label">Tacos legendarios</div>
-      <!-- Cues Category Tabs -->
-      <div class="cue-tabs" id="cue-tabs-container">
-        <button type="button" class="cue-tab active" data-tab="all">Todos <span class="cue-badge">6</span></button>
-        <button type="button" class="cue-tab" data-tab="surprise">Surprise <span class="cue-badge">4</span></button>
-        <button type="button" class="cue-tab" data-tab="victory">Victory <span class="cue-badge">2</span></button>
-        <button type="button" class="cue-tab" data-tab="owned">En propiedad</button>
-      </div>
-
-      <!-- Cues Grid Container -->
-      <div id="shop-cues" style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;"></div>
-
+      <div id="shop-cues"></div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="btn-shop-to-options">Calidad y Audio</button>
         <button type="button" class="btn-primary" style="flex:0 0 auto; padding: 10px 24px;" id="btn-close-shop">Listo</button>
@@ -927,6 +897,16 @@
     </div>
   </div>
 
+  <dialog id="purchase" aria-labelledby="purchase-title">
+    <form method="dialog">
+      <h2 class="modal-title" id="purchase-title">Confirmar compra</h2>
+      <p id="purchase-details"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" value="cancel" autofocus>Cancelar</button>
+        <button class="btn-primary" value="ok">Comprar y equipar</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="/src/boot.js"></script>
 </body>
 </html>
