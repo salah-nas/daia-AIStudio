@@ -107,3 +107,12 @@ function mainLoop(now) {
 }
 
 requestAnimationFrame(mainLoop);
+
+// Do not install an offline worker on authenticated Cloud previews or the Vite dev server.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext &&
+    !location.hostname.endsWith('.preview.chatgpt.site')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache:'none' })
+      .catch(()=>console.warn('El juego sigue disponible en línea. No se pudo preparar la copia sin conexión.'));
+  }, {once:true});
+}

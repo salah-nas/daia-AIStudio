@@ -214,3 +214,18 @@ test('El torneo inicia en medio y respeta la selección del duelo normal al sali
   await expect(page.locator('#name-p2')).toContainText('Experto');
   await expect(page.locator('#turn-indicator')).toContainText('Turno');
 });
+
+test('Instalación de la caché y partida sin conexión después de recargar',async({page,context})=>{
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  try {
+    await page.reload();
+    await expect(page.locator('.hero-mode-art')).toHaveJSProperty('complete',true);
+    expect(await page.locator('.hero-mode-art').evaluate(el=>el.naturalWidth)).toBeGreaterThan(500);
+    await play(page,'#btn-play-practice');
+    await expect(page.locator('#turn-timer')).toHaveText('∞');
+  } finally {
+    await context.setOffline(false);
+  }
+});
