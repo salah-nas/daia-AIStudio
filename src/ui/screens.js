@@ -1,3 +1,5 @@
+import { stages, cupResult } from "../game/cup.js";
+import { createAcademy } from "./academy.js";
 import { setupDialogs } from "./dialogs.js";
 import { CONFIG, BALL_COLORS } from "../config.js";
 import { AudioEngine } from "../audio/sound.js";
@@ -10,6 +12,8 @@ import { Confetti } from "../rendering/confetti.js";
 
 export const UI = (() => {
   let selectedDiff = Storage.get().difficulty;
+  const academy = createAcademy();
+  let round = null;
   let endModalShown = false;
   let captureHintTimeout = null;
 
@@ -87,6 +91,7 @@ export const UI = (() => {
       : "Completa un duelo contra la IA para registrar estadísticas.";
     document.getElementById("offer-timer").textContent = d.offerClaimed ? "Canjear" : "Recoger";
     document.getElementById("achievements").replaceChildren(...[
+      [d.cups>0,"Duelo Maestro · Copas ganadas " + d.cups],
       [d.wins>=1,"Primera victoria contra la IA"],
       [d.bestStreak>=3,"Tres victorias consecutivas"],
       [d.challengeBest>0,"Puntuar en el reto de precisión"],
@@ -341,6 +346,7 @@ export const UI = (() => {
 
   function syncHUD() {
     const st = GameEngine.state;
+    academy.update(st);
     const p1El = document.getElementById("hud-p1");
     const p2El = document.getElementById("hud-p2");
 
@@ -390,7 +396,7 @@ export const UI = (() => {
         ? "Falta · Coloca la blanca"
         : `Puntos: ${st.challengeScore} · Combo x${st.challengeCombo}`;
     } else {
-      turnEl.textContent = `Turno: ${st.players[st.currentPlayer].name}`;
+      turnEl.textContent = (round === null ? "Turno" : "Ronda " + (round+1) + "/3") + " · " + st.players[st.currentPlayer].name;
       const sec = Math.ceil(st.turnTimer);
       timerEl.textContent = String(sec);
       timerEl.classList.toggle("urgent", sec <= 7);
@@ -463,6 +469,14 @@ export const UI = (() => {
       st.mode === "challenge"
         ? (won ? "¡Reto Superado!" : "Fin del Reto")
         : (st.mode === "local2p" ? `Victoria de ${st.players[st.winner].name}` : (won ? "¡Victoria!" : "Derrota"));
+    const again = document.getElementById("btn-end-again");
+    again.textContent = "Jugar de nuevo";
+    if (round !== null) {
+      const result = cupResult(round,st.winner);
+      if (result.champion) Storage.get().cups++;
+      document.getElementById("end-title").textContent = result.title;
+      again.textContent = result.next ? "Jugar ronda " + (result.next+1) : "Nuevo torneo";
+    }
     document.getElementById("end-reason").textContent = st.endReason;
 
     if (st.mode === "challenge") {
@@ -581,9 +595,21 @@ export const UI = (() => {
   }
 
   let startingMatch = false;
-  function startMode(mode) {
+  function restart(advance = false) {
+    const st = GameEngine.state;
+    if (round !== null) round = advance ? cupResult(round,st.winner).next : 0;
+    academy.reset(academy.active());
+    hideModals();
+    GameEngine.startMatch(st.mode, stages[round] || st.difficulty);
+    Renderer.canvas.focus({preventScroll:true});
+    syncAll();
+  }
+
+  function startMode(mode, variant) {
     if (startingMatch) return;
     startingMatch = true;
+    round = variant === "cup" ? 0 : null;
+    academy.reset(variant === "guide");
     AudioEngine.playUiTick(820);
     document.getElementById("avatar-p2").innerHTML = createAvatarSvg(mode === "ai");
     hideModals();
@@ -593,7 +619,7 @@ export const UI = (() => {
     setTimeout(() => {
       startingMatch = false;
       switchToView("game-screen", "menu-screen");
-      GameEngine.startMatch(mode, selectedDiff);
+      GameEngine.startMatch(mode, stages[round] || selectedDiff);
       Renderer.canvas.focus({preventScroll:true});
       requestAnimationFrame(() => {
         Renderer.resize();
@@ -913,7 +939,8 @@ export const UI = (() => {
     document.getElementById("btn-close-event").addEventListener("click", () => {
       document.getElementById("event-modal").classList.add("hidden");
     });
-    document.getElementById("btn-event-practice").addEventListener("click", () => startMode("ai"));
+    document.getElementById("btn-event-practice").addEventListener("click", () => startMode("ai","cup"));
+    document.getElementById("btn-tutorial").addEventListener("click", () => startMode("practice","guide"));
 
     document.getElementById("btn-mini-challenge").addEventListener("click", () => startMode("challenge"));
     document.getElementById("btn-mini-practice").addEventListener("click", () => startMode("practice"));
@@ -993,27 +1020,15 @@ export const UI = (() => {
 
     document.getElementById("btn-pause").addEventListener("click", togglePause);
     document.getElementById("btn-mute").addEventListener("click", toggleMute);
-    document.getElementById("btn-restart").addEventListener("click", () => {
-      hideModals();
-      GameEngine.startMatch(GameEngine.state.mode, GameEngine.state.difficulty);
-      syncAll();
-    });
+    document.getElementById("btn-restart").addEventListener("click", () => restart());
     document.getElementById("btn-menu").addEventListener("click", returnToMenu);
 
     document.getElementById("btn-pause-shop").addEventListener("click", openShop);
     document.getElementById("btn-pause-resume").addEventListener("click", togglePause);
-    document.getElementById("btn-pause-restart").addEventListener("click", () => {
-      hideModals();
-      GameEngine.startMatch(GameEngine.state.mode, GameEngine.state.difficulty);
-      syncAll();
-    });
+    document.getElementById("btn-pause-restart").addEventListener("click", () => restart());
     document.getElementById("btn-pause-menu").addEventListener("click", returnToMenu);
 
-    document.getElementById("btn-end-again").addEventListener("click", () => {
-      hideModals();
-      GameEngine.startMatch(GameEngine.state.mode, GameEngine.state.difficulty);
-      syncAll();
-    });
+    document.getElementById("btn-end-again").addEventListener("click", () => restart(true));
     document.getElementById("btn-end-menu").addEventListener("click", returnToMenu);
 
     window.addEventListener("resize", () => {
@@ -1022,7 +1037,7 @@ export const UI = (() => {
   }
 
   return {
-    init, syncProfile, syncSpinDot, syncPowerMeter, syncHUD,
+    init, restart, syncProfile, syncSpinDot, syncPowerMeter, syncHUD,
     showChoiceModal, showEndModal, toggleMute, toggleCaptureMode, togglePause, hideModals, returnToMenu, syncAll
   };
 })();

@@ -177,3 +177,40 @@ test.describe('Táctil',()=>{
     await expect(page.locator('#turn-indicator')).toContainText('Club IA');
   });
 });
+
+test('Guía opcional responde a la blanca, al efecto y a un tiro real',async({page})=>{
+  await page.click('#btn-play-minigames');
+  await play(page,'#btn-tutorial');
+  await expect(page.locator('#lesson')).toContainText('Coloca');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#lesson')).toContainText('Apunta');
+  await point(page,'#spin-widget',.5,.75);
+  await expect(page.locator('#lesson')).toContainText('retroceso');
+  await page.click('#btn-reset-spin');
+  await point(page,'#pool-canvas',.65,.5,'move');
+  await page.mouse.down();
+  await point(page,'#pool-canvas',.48,.5,'move');
+  await expect(page.locator('#power-pct')).not.toHaveText('0%');
+  await page.mouse.up();
+  await expect(page.locator('#lesson')).toContainText('Para embocar',{timeout:15000});
+  await page.click('#next-lesson');
+  await expect(page.locator('#lesson')).toContainText('tu grupo');
+  await page.click('#skip-lesson');
+  await expect(page.locator('#academy')).toBeHidden();
+  await expect(page.locator('#pool-canvas')).toBeVisible();
+});
+
+test('El torneo inicia en medio y respeta la selección del duelo normal al salir',async({page})=>{
+  await page.click('[data-diff=expert]');
+  await page.click('#btn-event-card');
+  await play(page,'#btn-event-practice');
+  await expect(page.locator('#name-p2')).toContainText('Medio');
+  await expect(page.locator('#turn-indicator')).toContainText('Ronda 1/3');
+  await page.keyboard.press('r');
+  await expect(page.locator('#turn-indicator')).toContainText('Ronda 1/3');
+  await page.click('#btn-menu');
+  await expect(page.locator('#game-screen')).toBeHidden();
+  await play(page,'.hero-cta-badge');
+  await expect(page.locator('#name-p2')).toContainText('Experto');
+  await expect(page.locator('#turn-indicator')).toContainText('Turno');
+});

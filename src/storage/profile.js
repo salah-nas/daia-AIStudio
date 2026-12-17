@@ -13,7 +13,7 @@ export const Storage = (() => {
   }
   const defaults = {
     version: 2,
-    played: 0, streak: 0, bestStreak: 0, history: [],
+    cups: 0, played: 0, streak: 0, bestStreak: 0, history: [],
     master: 80, sounds: 80, music: 0, sensitivity: 100,
     coins: 500,
     cash: 5,
@@ -79,6 +79,7 @@ export const Storage = (() => {
     if (raw.version !== 2 && d.challengeBest === 5) d.challengeBest = 0;
     if (raw.version === 2) {
       d.played = count(raw.played);
+      d.cups = count(raw.cups,0,Math.floor(d.played/3));
       d.wins = count(raw.wins,0,d.played);
       d.bestStreak = count(raw.bestStreak,0,d.wins);
       d.streak = count(raw.streak,0,d.bestStreak);

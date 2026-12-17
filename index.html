@@ -225,13 +225,13 @@
             <div class="carousel-track" id="carousel-track">
               <!-- 1. Evento Torneo: Duelo Maestro -->
               <button type="button" class="mode-showcase-card mode-event" id="btn-event-card">
-                <span class="corner-ribbon">Próximamente</span>
+                <span class="corner-ribbon">Copa local</span>
                 <img class="mode-showcase-art" decoding="async" src="/src/assets/club/mode_master_event.webp" alt="Torneo Duelo Maestro" />
                 <div class="mode-showcase-scrim" aria-hidden="true"></div>
                 <div class="mode-showcase-body">
                   <span class="mode-kicker">Torneo IA</span>
                   <div class="mode-name">Duelo Maestro</div>
-                  <div class="event-timer-bar tabular" id="event-timer">En desarrollo</div>
+                  <div class="event-timer-bar tabular" id="event-timer">3 rondas</div>
                 </div>
               </button>
 
@@ -241,19 +241,19 @@
                 <div class="mode-showcase-scrim" aria-hidden="true"></div>
                 <div class="mode-showcase-body">
                   <span class="mode-kicker">Desafío · +Gemas</span>
-                  <div class="mode-name">Modo Especial</div>
+                  <div class="mode-name">Precisión</div>
                   <div class="mode-meta">6 bolas en 8 tiros</div>
                 </div>
               </button>
 
               <!-- 3. Cian / Esmeralda: Minijuegos -->
               <button type="button" class="mode-showcase-card mode-teal" id="btn-play-minigames">
-                <img class="mode-showcase-art" decoding="async" src="/src/assets/club/mode_arcade_mini.webp" alt="Minijuegos del Salón" />
+                <img class="mode-showcase-art" decoding="async" src="/src/assets/club/mode_arcade_mini.webp" alt="Academia Blue Fire" />
                 <div class="mode-showcase-scrim" aria-hidden="true"></div>
                 <div class="mode-showcase-body">
-                  <span class="mode-kicker">Arcade</span>
-                  <div class="mode-name">Minijuegos</div>
-                  <div class="mode-meta">Puntería y tiro libre</div>
+                  <span class="mode-kicker">Aprende a jugar</span>
+                  <div class="mode-name">Academia</div>
+                  <div class="mode-meta">Guía y tiro libre</div>
                 </div>
               </button>
 
@@ -443,6 +443,11 @@
       </div>
     </header>
 
+    <div id="academy" hidden>
+      <span role="status" id="lesson"></span>
+      <button id="next-lesson" class="btn-mini" hidden>Siguiente</button>
+      <button id="skip-lesson" class="btn-mini">Omitir</button>
+    </div>
     <div class="banner-toast" role="status" id="banner-toast"></div>
     <main class="arena-layout">
       <div class="table-stage" id="table-stage">
@@ -812,20 +817,24 @@
   <div id="event-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card glass-panel" style="max-width: 460px;">
       <h2 class="modal-title">Duelo Maestro · Ronda 1</h2>
-      <p class="modal-desc">El torneo aún no está disponible. Puedes entrenar contra la IA con la dificultad seleccionada.</p>
+      <p class="modal-desc">Gana tres duelos seguidos en nivel Medio, Difícil y Experto. Cada ronda da las recompensas de un duelo IA. Si pierdes, reinicias, sales o recargas, vuelves al principio.</p>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="btn-close-event">Cerrar</button>
-        <button type="button" class="btn-primary" id="btn-event-practice">Entrenar 1 vs 1</button>
+        <button type="button" class="btn-primary" id="btn-event-practice">Empezar torneo</button>
       </div>
     </div>
   </div>
 
   <div id="minigames-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card glass-panel" style="max-width: 470px;">
-      <h2 class="modal-title">Minijuegos del Salón</h2>
+      <h2 class="modal-title">Academia Blue Fire</h2>
       <p class="modal-desc">Elige un desafío rápido para afinar puntería, efecto y potencia.</p>
       <div class="club-list">
         <div class="club-row highlight">
+          <div><strong>Primer saque</strong><div class="lesson-summary">Apunta, prueba el efecto y dispara paso a paso.</div></div>
+          <button type="button" class="btn-primary" id="btn-tutorial">Aprender</button>
+        </div>
+        <div class="club-row">
           <div><div style="font-weight:800;">Reto de Precisión</div><div style="font-size:12px; color:var(--text-secondary);">Emboca las 6 bolas en 8 tiros y gana gemas</div></div>
           <button type="button" class="btn-primary" style="flex:0 0 auto; padding:8px 14px;" id="btn-mini-challenge">Jugar</button>
         </div>

@@ -3,7 +3,6 @@ import { CONFIG } from "../config.js";
 import { Physics } from "../physics/world.js";
 import { GameEngine } from "../game/match.js";
 import { Renderer } from "../rendering/table.js";
-import { Confetti } from "../rendering/confetti.js";
 import { UI } from "../ui/screens.js";
 
 export const Input = (() => {
@@ -230,12 +229,12 @@ export const Input = (() => {
 
     window.addEventListener("keydown", (e) => {
       if (document.querySelector("dialog[open]")) return;
+      const key = e.key.toLowerCase();
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches("input") && key !== "escape")) return;
       if (e.code === "ShiftLeft" || e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown") {
         keysHeld.add(e.code);
       }
 
-      const key = e.key.toLowerCase();
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches("input") && key !== "escape")) return;
       if (["p","r","escape"].includes(key)) cancel();
       if (["p","r","f"].includes(key) && document.querySelector(".modal-backdrop:not(.hidden):not(#pause-modal)")) return;
       if (e.code === "Enter" && canHumanInteract() && GameEngine.state.phase === "BALL_IN_HAND" && !e.target.matches("button")) {
@@ -252,10 +251,7 @@ export const Input = (() => {
       } else if (key === "p" && GameEngine.state.screen === "GAME") {
         UI.togglePause();
       } else if (key === "r" && GameEngine.state.screen === "GAME") {
-        Confetti.stop();
-        GameEngine.startMatch(GameEngine.state.mode, GameEngine.state.difficulty);
-        UI.hideModals();
-        UI.syncAll();
+        UI.restart();
       } else if (e.key === "Escape") {
         const inspectModal = document.getElementById("cue-inspect-modal");
         if (inspectModal && !inspectModal.classList.contains("hidden")) {
