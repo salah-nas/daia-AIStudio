@@ -32,11 +32,11 @@ Abre [localhost:3000](http://localhost:3000/). Si el puerto está ocupado, cambi
 
 |Acción|Entrada|
 |---|---|
-|Fijar blanca|Clic o toque en posición válida. Intro confirma la posición actual|
+|Fijar blanca|Clic o toque en posición válida. Las flechas desplazan la blanca. Mayús permite desplazarla de unidad en unidad. Intro confirma la posición actual|
 |Apuntar|Mover el cursor o tocar la mesa. Flechas izquierda y derecha para girar. Mayús izquierda para precisión|
 |Potencia y tiro|Arrastrar el puntero hacia atrás y soltar o usar la barra lateral. Rueda o flechas arriba y abajo para cargar y Espacio para tirar|
 |Cancelar carga con ratón|Botón derecho|
-|Efecto|Tocar o arrastrar el punto de la blanca lateral. Centrar restablece el golpe|
+|Efecto|Tocar o arrastrar el punto de la blanca lateral. Con la mesa enfocada, W/A/S/D ajustan el efecto y 0 lo centra. Centrar restablece el golpe|
 |Declarar la 8|Tocar una tronera o usar 1–6 antes de tirar|
 |Pausa, reinicio, sonido, captura|P, R, M, F|
 |Cerrar o volver|Esc cierra un panel, sale de captura o vuelve al salón|

@@ -22,14 +22,14 @@ Mantener en cada hito la cámara cenital fija de 90°, mesa y troneras completas
 |Fase|Trabajo verificado|Siguiente criterio pendiente|
 |---|---|---|
 |0|Base 4605cef medida y documentada|Actualizar la referencia si cambia el motor|
-|1|Perfil, recompensas, navegación y datos locales validados|Sincronización de cambios entre pestañas|
+|1|Perfil, recompensas, navegación y datos locales validados|Traspaso automático del perfil comprobado con Web Locks. Pendiente compatibilidad en HTTP sin Web Locks|
 |2|Módulos ES y pruebas desacopladas de físicas|Aislar reglas del singleton UI y de los efectos|
 |3|Salón, identidad, tipografías, adaptación móvil|Pruebas de accesibilidad con usuarios y dispositivos|
 |4|16 marcos con motivos, tacos, bolas, luz y cachés|Medir picos en hardware móvil y ajustar calidad automática|
 |5|Casos de contacto, caída, efecto, faltas y 8|Calibración real, casos extremos y variantes reglamentarias|
 |6|Cuatro dificultades, tiros a banda y simulación en Experto|Medir tasas de acierto y mejorar estrategia defensiva|
-|7|Equipo, taller, compras y persistencia|Validar cambios de perfil simultáneos y migraciones futuras|
-|8|Guía, torneo local, reto, logros e historial|Recorrido de copa ganada en navegador y retos adicionales|
+|7|Equipo, taller, compras y persistencia|Compra conservada al cambiar de pestaña. Pendientes migraciones futuras|
+|8|Guía, torneo local, reto, logros e historial|Final de las tres rondas verificado en navegador. Pendientes retos adicionales|
 |9|Mediciones, seis resoluciones y tres motores de navegador|Dispositivos físicos, lector de pantalla y memoria en sesiones largas|
 |10|Build estático, manifiesto, copia offline, configuración y documentación|Pruebas HTTPS en alojamiento aprobado y revisión de derechos. Sin publicar|
 |11|Plan y experimento de una intención aislada|Backend, sesiones, sincronización y validación de una partida completa. Sin servicios activos|

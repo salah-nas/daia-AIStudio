@@ -50,7 +50,7 @@ Se conservan los originales gráficos heredados y el código de fondo retirado b
 
 Se mantiene Canvas 2D con profundidad simulada y geometría cenital idéntica en la colección. Se mantuvo la curva de potencia y el modelo de física de salón. La cámara no se mueve durante un golpe. El juego no reproduce todo el reglamento de torneo y no está calibrado contra una mesa de laboratorio. Ver [modelo físico](PHYSICS.md).
 
-Los precios son decisiones de diseño en monedas locales. Las cifras antiguas de victorias incluían resultados iniciales ficticios y se guardan por separado. No se traslada el valor inicial 5 del récord a las estadísticas nuevas. El saldo y los objetos válidos se migran. Se conserva el progreso por navegador y origen. Dos pestañas pueden sobrescribirse y los resultados no tienen validez competitiva.
+Los precios son decisiones de diseño en monedas locales. Las cifras antiguas de victorias incluían resultados iniciales ficticios y se guardan por separado. No se traslada el valor inicial 5 del récord a las estadísticas nuevas. El saldo y los objetos válidos se migran. Se conserva el progreso por navegador y origen. La nueva protección entre pestañas requiere Web Locks. En entornos que carecen de esta API conviene usar una sola pestaña.
 
 La compatibilidad en dispositivos físicos, revisión de derechos, accesibilidad completa y pruebas de actualización en HTTPS siguen abiertas. La caché offline del build se desactiva en la URL de vista previa autenticada. No hay publicación automática ni servicios contratados.
 
@@ -59,3 +59,11 @@ La compatibilidad en dispositivos físicos, revisión de derechos, accesibilidad
 1. Seguir las [instrucciones de instalación y controles](README.md) y confirmar la rama. Para probar rápido, entrar en **Academia → Aprender**, hacer el saque y abrir **Pausa → Mesa y tacos**.
 2. Como siguiente validación, repetir el recorrido en un iPhone con Safari y un Android de gama media. Medir carga, fotogramas durante el saque, giro, controles, pausa, inventario y memoria durante varias partidas. Registrar versión, dispositivo y resultado.
 3. Completar la prueba de torneo en navegador, migración entre dos builds y validación de las cabeceras sobre un alojamiento autorizado. Revisar la [hoja de ruta](ROADMAP.md) y los [requisitos de publicación](DEPLOYMENT.md) antes de cualquier lanzamiento.
+
+## Continuación sobre 8db79a2
+
+Se reprodujo una pérdida de compras al cambiar la dificultad desde otra pestaña. La segunda pestaña espera el cierre de la primera mediante Web Locks y carga el último perfil antes de iniciar el juego. La prueba de regresión compra Glacier, transfiere el perfil, cambia la dificultad y verifica que quedan 320 monedas. [Captura móvil](docs/evidence/session-mobile.jpg).
+
+Las flechas también colocan la blanca durante la bola en mano. Mayús permite desplazamientos finos. W/A/S/D ajustan el punto de contacto y 0 lo centra con la mesa enfocada. Se probó además una actualización de la copia offline entre dos compilaciones en Chromium local. La versión anterior terminó de usarse, la caché antigua se retiró y la nueva inició práctica sin conexión con la dificultad guardada.
+
+El recorrido de copa desde las tres posiciones finales verificó una copa, tres victorias y tres entradas de historial al recargar. Los duelos de motor cubren el trayecto desde el saque.

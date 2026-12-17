@@ -55,3 +55,9 @@ Antes de optimizar la composición hubo una lectura intermedia de 48,6 en práct
 Probar en dispositivos físicos, lector de pantalla, pantalla pequeña con zoom, perfilado de memoria y tiempo por fotograma durante saques, torneo ganado de principio a fin en navegador, actualización entre dos versiones instaladas y restauración en alojamiento HTTPS. Revisar concurrencia de dos pestañas y accesibilidad de todos los controles de precisión.
 
 En otra ejecución de verificación del nuevo script npm run measure, servido por la vista previa de Vite, se midieron 53,47 en menú, 54,30 en práctica de escritorio, 60,21 en horizontal y 59,67 en vertical. Las dos columnas finales de la tabla proceden del servidor HTTP estático usado también para la referencia. Los resultados no garantizan una tasa estable de 60 FPS.
+
+## Comprobaciones de continuidad
+
+El recorrido adicional de Chromium abre dos pestañas del mismo origen, compra Glacier en la primera, cierra esa pestaña y cambia la dificultad en la segunda. Comprueba el taco equipado y las 320 monedas restantes. Otro caso prepara el efecto del saque mediante teclado.
+
+Con `node scripts/check-cup.mjs` se ejecutan las tres rondas en Chromium local desde la posición previa a la bola 8. El escenario prepara las dos bolas y usa la física y los controles del juego para resolver el tiro. Verifica los tres resultados y el trofeo después de recargar. Los duelos de motor siguen cubriendo partidas desde el saque inicial.

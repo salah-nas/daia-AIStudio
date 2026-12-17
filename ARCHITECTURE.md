@@ -27,7 +27,7 @@ El bucle de dibujo usa requestAnimationFrame y la simulación consume pasos fijo
 
 Se conserva la clave `salon_ocho_save_v1`. El campo version diferencia el esquema. Las listas de artículos, dificultad, ciudad y estado de cofre se cruzan con catálogos conocidos. Se comprueban enteros, límites y pertenencia antes de equipar. El historial conserva hasta 20 resultados. Las victorias antiguas se guardan en legacyWins porque incluían 15 de muestra. El valor antiguo de récord 5 se trata como muestra. Las compras válidas, saldo y nivel migran. Una combinación personalizada se guarda sin desbloquear las decoraciones de una mesa comercial.
 
-Un JSON ilegible o una versión más reciente desactivan la escritura. Un fallo de cuota deja el progreso en memoria. Los datos no están cifrados ni sincronizados entre dispositivos. No se resuelven escrituras simultáneas entre pestañas. El reloj local sirve a la recompensa diaria y a los cofres. No es una autoridad para competiciones. Evitar sesiones concurrentes de compra sobre el mismo origen.
+Un JSON ilegible o una versión más reciente desactivan la escritura. Un fallo de cuota deja el progreso en memoria. Los datos no están cifrados ni sincronizados entre dispositivos. En HTTPS y localhost, Web Locks permite jugar en una sola pestaña por origen y perfil. Las siguientes esperan y cargan los datos al tomar el turno. El reloj local sirve a la recompensa diaria y a los cofres. No es una autoridad para competiciones. Evitar sesiones concurrentes de compra sobre el mismo origen.
 
 ## Extensión
 
