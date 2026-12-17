@@ -242,3 +242,6 @@ body.capture-mode #game-screen .banner-toast { display:none; }
   background:radial-gradient(ellipse,#061e38d9,#010510e8);
 }
 .view-layer[inert] *, .view-layer[inert] *::before, .view-layer[inert] *::after { animation-play-state:paused !important; }
+#session-wait { margin:auto; max-width:min(420px,90vw); padding:24px; color:#e4faff; background:#0b203c; border:1px solid #438ec4; border-radius:16px; }
+#session-wait h2 { margin-bottom:8px; color:#ffdb82; }
+#session-wait::backdrop { background:#020817e6; }

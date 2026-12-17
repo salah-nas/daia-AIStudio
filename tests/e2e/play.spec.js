@@ -233,3 +233,33 @@ test('Instalación de la caché y partida sin conexión después de recargar',as
     await context.setOffline(false);
   }
 });
+
+test('Otra pestaña espera y recupera la compra al tomar el perfil',async({page,context})=>{
+  const second=await context.newPage();
+  await second.goto('/');
+  await expect(second.locator('#session-wait')).toBeVisible();
+  await second.keyboard.press('Escape');
+  await expect(second.locator('#session-wait')).toBeVisible();
+  await page.click('#btn-top-cues');
+  await page.click('[data-cue=glacier]');
+  await page.click('#purchase [value=ok]');
+  await expect(page.locator('[data-cue=glacier]')).toBeDisabled();
+  await page.close();
+  await expect(second.locator('#session-wait')).toBeHidden();
+  await second.click('[data-diff=hard]');
+  expect(await saved(second)).toMatchObject({coins:320,equippedCue:'glacier',difficulty:'hard'});
+});
+
+test('Preparar el efecto del saque con teclado',async({page})=>{
+  await play(page,'#btn-play-practice');
+  const canvas=page.locator('#pool-canvas');
+  await canvas.focus();
+  await canvas.press('ArrowDown');
+  await canvas.press('Enter');
+  const dot=page.locator('#spin-dot');
+  const centered=await dot.getAttribute('style');
+  await canvas.press('w');
+  await expect(dot).not.toHaveAttribute('style',centered);
+  await canvas.press('0');
+  await expect(dot).toHaveAttribute('style',centered);
+});

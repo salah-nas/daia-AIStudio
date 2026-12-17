@@ -40,6 +40,10 @@ export const Input = (() => {
     const cy = rect.top + rect.height / 2;
     let dx = (clientX - cx) / (rect.width / 2);
     let dy = (clientY - cy) / (rect.height / 2);
+    setSpin(dx,dy);
+  }
+
+  function setSpin(dx,dy) {
     const len = Math.hypot(dx, dy);
     if (len > 0.84) { dx = (dx / len) * 0.84; dy = (dy / len) * 0.84; }
     GameEngine.state.spinX = dx;
@@ -231,6 +235,26 @@ export const Input = (() => {
       if (document.querySelector("dialog[open]")) return;
       const key = e.key.toLowerCase();
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches("input") && key !== "escape")) return;
+      const st = GameEngine.state;
+      if (e.target === canvas && canHumanInteract()) {
+        const direction = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code];
+        if (direction && st.phase === "BALL_IN_HAND") {
+          e.preventDefault();
+          const cue = st.balls[0];
+          const step = e.shiftKey ? 1 : 8;
+          const x = cue.x + direction[0]*step;
+          const y = cue.y + direction[1]*step;
+          if (GameEngine.isValidCuePlacement(x,y,st.kitchenOnly)) Object.assign(cue,{x,y});
+          return;
+        }
+        const spin = {a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[key];
+        if (st.phase === "AIM" && (spin || key === "0")) {
+          e.preventDefault();
+          if (spin) setSpin(st.spinX+spin[0]*.1,st.spinY+spin[1]*.1);
+          else setSpin(0,0);
+          return;
+        }
+      }
       if (e.code === "ShiftLeft" || e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown") {
         keysHeld.add(e.code);
       }

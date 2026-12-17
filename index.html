@@ -456,7 +456,7 @@
     <main class="arena-layout">
       <div class="table-stage" id="table-stage">
 
-        <canvas id="pool-canvas" tabindex="0" aria-label="Mesa de billar. Intro fija la blanca, flechas ajustan dirección y fuerza, espacio dispara."></canvas>
+        <canvas id="pool-canvas" tabindex="0" aria-label="Mesa de billar. Flechas colocan la blanca. Intro confirma. Flechas ajustan dirección y fuerza. WASD ajusta el efecto, 0 centra y Espacio dispara."></canvas>
       </div>
 
       <div class="portrait-tip">Gira el dispositivo para ampliar la mesa</div>
@@ -611,6 +611,7 @@
         <span><span class="kbd">F</span> Captura</span>
         <span><span class="kbd">Esc</span> Menú</span>
         <span><span class="kbd">← →</span> Ajuste fino</span>
+        <span><span class="kbd">W A S D</span> Efecto · 0 centra</span>
         <span><span class="kbd">Espacio</span> Disparar</span>
       </div>
 
@@ -920,6 +921,7 @@
       </div>
     </form>
   </dialog>
+  <dialog id="session-wait" aria-labelledby="session-title"><h2 id="session-title">Tu salón está abierto</h2><p>Cierra la otra pestaña de Rack &amp; Roll. Esta continuará automáticamente con tu último progreso.</p></dialog>
   <script type="module" src="/src/boot.js"></script>
 </body>
 </html>
