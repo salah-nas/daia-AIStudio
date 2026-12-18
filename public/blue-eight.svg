@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+ <defs>
+  <radialGradient id="glass" cx=".39" cy=".29" r=".74">
+   <stop stop-color="#5875a2"/><stop offset=".36" stop-color="#0b1831"/><stop offset=".65" stop-color="#01030a"/><stop offset=".83" stop-color="#020718"/><stop offset=".96" stop-color="#124da1"/><stop offset="1" stop-color="#70eaff"/>
+  </radialGradient>
+  <linearGradient id="ivory" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#fff5df"/><stop offset="1" stop-color="#afaeb1"/></linearGradient>
+  <linearGradient id="jet" x2=".8" y2="1"><stop stop-color="#004dff" stop-opacity="0"/><stop offset=".6" stop-color="#0af"/><stop offset="1" stop-color="#baffff"/></linearGradient>
+  <filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+  <path id="flame" d="M56 263C-2 147 190 139 138 38Q171 74 164 106C195 45 280 88 301 0Q306 54 273 75C316 69 367 54 382 14Q369 72 323 105Q349 101 367 83C319 131 386 201 293 270Z"/>
+ </defs>
+ <ellipse cx="187" cy="348" rx="162" ry="17" filter="url(#halo)" opacity=".8"/>
+ <use href="#flame" fill="#006aff" stroke="#009aff" stroke-width="21" filter="url(#halo)"/>
+ <use href="#flame" fill="url(#jet)" stroke="url(#jet)" stroke-width="3"/>
+ <path fill="#0447e0" d="M88 206Q93 151 218 79L178 130Q238 88 317 80Q265 98 253 157Q313 124 330 101L292 234Z"/>
+ <circle cx="185" cy="220" r="132" stroke="#007dff" stroke-width="19" filter="url(#halo)"/>
+ <circle cx="185" cy="220" r="132" fill="url(#glass)" stroke="#a9faff" stroke-width="2"/>
+ <g transform="translate(165 181) rotate(-17)">
+  <ellipse rx="51" ry="47" fill="url(#ivory)"/>
+  <g stroke="#080912" stroke-width="11" fill="none"><ellipse cy="-13" rx="13" ry="11"/><ellipse cy="12" rx="16" ry="13"/></g>
+ </g>
+ <path fill="#b8ddff" opacity=".6" d="M69 209Q79 124 164 103Q105 126 86 200ZM218 105Q282 127 295 177Q261 138 237 140Z"/>
+ <ellipse cx="120" cy="132" rx="33" ry="9" transform="rotate(-32 120 132)" fill="white" opacity=".8"/>
+ <path d="M302 188Q333 313 171 345Q304 317 302 188" fill="#70dfff"/>
+ <path d="M0 344Q75 362 116 345Q284 409 391 209Q324 369 176 360Q90 349 0 344" fill="url(#jet)"/>
+</svg>
